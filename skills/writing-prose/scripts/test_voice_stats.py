@@ -168,7 +168,14 @@ def main():
                  "None of the tests tried $50, the one total where the change shows.",
                  "The fix shows when you reload.",
                  "The new heading reads well.",
-                 "The report reads clearly enough to ship."):
+                 "The report reads clearly enough to ship.",
+                 "It reads well enough.",
+                 "The report reads clearly enough for most readers.",
+                 "It reads well enough that nobody asked.",
+                 "It reads well enough now.",
+                 "Does it read well enough?",
+                 "It reads well enough for a first draft.",
+                 "It reads well enough — ship it."):
         assert vs.measure(text)["personified_impressions"] == [text], text
     for text in ("The parser reads the file as text.",
                  "It reads every line.",
@@ -179,7 +186,9 @@ def main():
                  "## What the simulation shows\n\nIn round 1, the assistant said so.",
                  "The table shows when each job ran.",
                  "The log shows in detail what happened.",
-                 "The script reads clearly marked fields."):
+                 "The script reads clearly marked fields.",
+                 "The loop shows clearly enough detail to debug.",
+                 "The parser reads fine enough of the file."):
         assert vs.measure(text)["personified_impressions"] == [], text
 
     for text in ("A list of sources helps less than it seems.",
