@@ -58,9 +58,9 @@ STAKES_TAIL = re.compile(r"\b(?:where|when|whenever|if)\b[^.;:]{0,40}?\b(?:(?:wo
 PERSONIFIED = re.compile(r"\b(?:reads?|looks?|sounds?|feels?|seems?)\s+(?:as\s+(?:if|though)|like)\b|"
                          r"\breads?\s+as\s+(?:more|less)\b|\bcomes?\s+across\s+as\b|"
                          r"\b(?:where|when|whenever|until|once)\s+(?:\S+\s+){1,4}?shows?(?=\s*[.,;:)]|\s*$)|"
-                         r"\bshows?(?=[ \t]+(?:when|whenever|once|after|in|on)\b)|"
+                         r"\bshows?(?=[ \t]+(?:when|whenever|once|after)[ \t]+(?:you|we|they|I|someone|people)\b)|"
                          r"\b(?:reads?|shows?)\s+(?:well|badly|clearly|cleanly|clean|better|worse|naturally|"
-                         r"fine|smoothly|awkwardly|plainly)\b|"
+                         r"fine|smoothly|awkwardly|plainly)(?=\s*[.,;:)!]|\s*$)|"
                          r"\bmakes?\s+(?:it|them|this|that)\s+(?:read|look|sound|feel|seem)\b", re.I)
 # "Helps less than it seems": a comparison against an impression nobody stated.
 HEDGED_COMPARISON = re.compile(r"\bthan\s+(?:it|they|this|that|you|one)\s+(?:might\s+|would\s+|may\s+)?"

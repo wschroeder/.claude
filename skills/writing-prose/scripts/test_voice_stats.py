@@ -175,7 +175,10 @@ def main():
                  "Check what the capture shows.",
                  "The log shows where the change landed.",
                  "The bug shows up when you reload.",
-                 "## What the simulation shows\n\nIn round 1, the assistant said so."):
+                 "## What the simulation shows\n\nIn round 1, the assistant said so.",
+                 "The table shows when each job ran.",
+                 "The log shows in detail what happened.",
+                 "The script reads clearly marked fields."):
         assert vs.measure(text)["personified_impressions"] == [], text
 
     for text in ("A list of sources helps less than it seems.",
