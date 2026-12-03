@@ -60,7 +60,7 @@ PERSONIFIED = re.compile(r"\b(?:reads?|looks?|sounds?|feels?|seems?)\s+(?:as\s+(
                          r"\b(?:where|when|whenever|until|once)\s+(?:\S+\s+){1,4}?shows?(?=\s*[.,;:)]|\s*$)|"
                          r"\bshows?(?=[ \t]+(?:when|whenever|once|after)[ \t]+(?:you|we|they|I|someone|people)\b)|"
                          r"\b(?:reads?|shows?)\s+(?:well|badly|clearly|cleanly|clean|better|worse|naturally|"
-                         r"fine|smoothly|awkwardly|plainly)(?=\s*[.,;:)!]|\s*$)|"
+                         r"fine|smoothly|awkwardly|plainly)(?=\s*[.,;:)!]|\s+enough\b|\s*$)|"
                          r"\bmakes?\s+(?:it|them|this|that)\s+(?:read|look|sound|feel|seem)\b", re.I)
 # "Helps less than it seems": a comparison against an impression nobody stated.
 HEDGED_COMPARISON = re.compile(r"\bthan\s+(?:it|they|this|that|you|one)\s+(?:might\s+|would\s+|may\s+)?"

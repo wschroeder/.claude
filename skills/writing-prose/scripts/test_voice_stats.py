@@ -167,7 +167,8 @@ def main():
                  "The summary comes across as confident.",
                  "None of the tests tried $50, the one total where the change shows.",
                  "The fix shows when you reload.",
-                 "The new heading reads well."):
+                 "The new heading reads well.",
+                 "The report reads clearly enough to ship."):
         assert vs.measure(text)["personified_impressions"] == [text], text
     for text in ("The parser reads the file as text.",
                  "It reads every line.",
