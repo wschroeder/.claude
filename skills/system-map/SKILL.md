@@ -56,10 +56,10 @@ description: Builds a single-file HTML map of a whole system that a newcomer can
 awk '/<script>/{f=1;next}/<\/script>/{f=0}f' <page>.html > <scratchpad>/map.js && node --check <scratchpad>/map.js && echo SYNTAX-OK
 ```
 
-3. Open the file in Chrome DevTools and run this walk through `evaluate_script`; every scene must report 0 lit lines with nothing selected, `errors` must be empty, and each dropped label is a candidate to fix by moving boxes or shortening the label:
+3. Open the file with `agent-browser open file://<page>.html`, save this walk beside the work, and run it with `agent-browser eval --stdin < <probe>.js`; every scene must report 0 lit lines with nothing selected, `errors` must be empty, and each dropped label is a candidate to fix by moving boxes or shortening the label:
 
 ```js
-async () => {
+(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const errors = []; window.addEventListener('error', (e) => errors.push(e.message));
   const lit = () => document.querySelectorAll('#stage .edge:not(.quiet):not(.dim) > path').length;
@@ -81,10 +81,10 @@ async () => {
   }
   location.hash = ''; await wait(150);
   return { ...out, errors };
-}
+})()
 ```
 
-4. Take a screenshot of the overview, one zoomed scene with a story, and one with a clicked box, in light and dark mode, at about 1400×900 and at 320×568.
+4. Take a screenshot of the overview, one zoomed scene with a story, and one with a clicked box, in light and dark mode, at about 1400×900 and at 320×568, switching with `agent-browser set media dark|light` and `agent-browser set viewport <w> <h>`.
 5. Test Back by wrapping `history.pushState` with a counter and reading `location.hash` after each `history.back()`, because Chrome caps `history.length` at 50.
 6. Run `responsive-design`'s checklist, then the reviews `writing-code` owes, then a `writing-prose` pass over the panel and story text.
 
@@ -94,7 +94,7 @@ async () => {
 
 ## Rules
 
-1. If a navigation changes only the hash of the same file, then reload the bare URL with the cache ignored before you probe, because DevTools does not reload the document.
+1. If a navigation changes only the hash of the same file, then open the bare URL and run `agent-browser reload` before you probe, because a hash-only navigation does not reload the document.
 2. Wait about 1000 ms after a zoom and 400 ms after a box or story click before you read the page.
 3. Skip the dashed stubs when a probe clicks through boxes, because a stub jumps to another scene.
 4. Count lit lines with `#stage .edge:not(.quiet):not(.dim) > path`, because labels and badges move to a separate top layer.

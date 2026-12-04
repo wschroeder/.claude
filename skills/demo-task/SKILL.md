@@ -111,8 +111,8 @@ Story: As a <person who uses the product>, I can <what they can do>.
 8. Order the steps so the walk can run again from step 1: put a step that changes data after every step that reads it, or follow it with a step that restores it.
 9. If the slice changes a step in the middle of a pipeline, add a walk step capturing the screen just before and just after it, even where the end state alone would pass.
 10. Follow the written steps literally as the drive: capture before and after each step and compare each after-capture with its "check after" text.
-11. Capture the whole page (`fullPage` true, no `uid`) unless the step is about one element, and open every capture with Read before sending it, comparing the image, never the page text.
-12. To find what to click, read only the region the step works in, such as with `evaluate_script`, never a whole-page snapshot.
+11. Capture the whole page with `agent-browser screenshot --full <path>` unless the step is about one element, which takes `agent-browser screenshot <selector> <path>`, and open every capture with Read before sending it, comparing the image, never the page text.
+12. To find what to click, read only the region the step works in, such as with `agent-browser snapshot -i -s "<css>"`, never a whole-page snapshot.
 13. Where a capture and its "check after" text disagree, fix the step or send the product back to build as [references/driving-rules.md](references/driving-rules.md) says, and post nothing until they agree.
 14. Print the steps in full in the message that posts the demo; keep the file on disk as the walk's record, unsent.
 15. Start whatever the demo needs yourself, such as a build and a server, give the operator what they open with the server's PID, and leave it running until they answer. Where a step restarts the app, tell them to type "restart" and restart it yourself.

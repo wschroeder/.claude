@@ -244,7 +244,7 @@ p{margin-bottom:2em!important}
 ```
 
 10. Run check 3 a second time with every webface swapped for its fallback, because the wider fallback and the spacing overrides compound.
-11. Read the numbers for checks 1, 4, 7, and 8 rather than judging by eye. If a devtools MCP is available, read `documentElement.scrollWidth` against `innerWidth` and the computed boxes directly; otherwise count units in the source for check 4.
+11. Read the numbers for checks 1, 4, 7, and 8 rather than judging by eye. Read `documentElement.scrollWidth` against `innerWidth` and the computed boxes with `agent-browser eval`, after `agent-browser set viewport <w> <h>`; if agent-browser will not start, count units in the source for check 4.
 
 ## What a headless render cannot show you
 

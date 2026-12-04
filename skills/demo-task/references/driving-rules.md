@@ -4,7 +4,7 @@
 
 Contents:
 
-- Drive the real UI yourself, with the Chrome tool first
+- Drive the real UI yourself, with agent-browser first
 - A page only a script can produce is still a browser demo
 - A bug your own driving finds means the demo is not ready
 - Drive the thing the definition of released names, play on until the change happens, and name any link you cannot reach
@@ -15,10 +15,10 @@ Contents:
 ## Rules
 
 1. Drive the real UI yourself, in a tight loop, on whatever platform the product runs, before you show the operator anything.
-2. Drive a browser demo with the Chrome MCP tool (`mcp__chrome-devtools__*`) first, and with Playwright only as a last resort.
-3. If the Chrome tool will not start, quote the error it returned in this session, drive the walk with Playwright, and say on its own line in the demo that Playwright drove it and why; a dead end a handoff recorded is not a try.
+2. Drive a browser demo with the `agent-browser` command-line tool first, and with Playwright only as a last resort. If you have not used it this session, run `agent-browser skills get core` for its command guide, and chain each step's commands in one Bash call under one `--session <slug>`.
+3. If agent-browser will not start, quote the error it returned in this session, drive the walk with Playwright, and say on its own line in the demo that Playwright drove it and why; a dead end a handoff recorded is not a try.
 4. Never fetch the pages over HTTP in place of a browser walk.
-5. If the walk needs data only a script or test helper writes, have the script save the page's HTML, serve it from the app's own public folder beside its built assets, capture it with the Chrome tool, and delete the copies afterwards; saved HTML is not a capture.
+5. If the walk needs data only a script or test helper writes, have the script save the page's HTML, serve it from the app's own public folder beside its built assets, capture it with agent-browser, and delete the copies afterwards; saved HTML is not a capture.
 6. Treat a bug your own driving finds, or a reviewer finding nobody has fixed yet, as a demo that is not ready: do not post it or file it for later.
 7. Check whether the default branch shows the same fault on screen to a person using it, comparing what the screen shows, not the line of code.
 8. If the default branch does not show it, send the work back to build through `tdd-cycle`, which builds the fix with no card, and start again at Section 2 once the fix is committed.
@@ -34,7 +34,7 @@ Contents:
 18. Run both commands in Section 3's record, because the reproduction command is part of the demo.
 19. If the definition of released says you operate the thing too, capture it, send it an input such as a key, a request, or a typed command, capture it again, and name the input between the two captures.
 20. Send the input a person sends, never a call to the code's own method written up as a press or a drag.
-21. In a browser, use the tool's own click, such as `mcp__chrome-devtools__click`, never a page script such as `element.click()`, `dispatchEvent`, or `element.focus()`, even as a setup step.
+21. In a browser, use the tool's own click, `agent-browser click <selector or @ref>`, never a page script such as `element.click()`, `dispatchEvent`, or `element.focus()` run through `agent-browser eval`, even as a setup step.
 22. If `project-drive` appears in the available skills, load it for how to send this product real input; if nothing is listed, work it out and say in one line what you did.
 23. Write any driver, capture harness, or fixture generator of your own in the walk's folder, `/.tmp/demos/<date>-<slug>/`, beside the captures.
 24. Never commit the demo file, a browser test written to show the demo, a directory of past captures, or a caption sheet.
@@ -43,4 +43,4 @@ Contents:
 27. Paste the demo output into your message and send the file to the operator with `SendUserFile`; a path the operator has to open is not a demo.
 28. Send a file beyond the operator only on their word, per CLAUDE.md "Local Files by Default".
 29. If a capture fails, exhaust the program's own capture before writing that no artifact exists, such as a framebuffer grab, a service's response, or a command-line tool's output written to a file, and say which call produced the file.
-30. Treat a Chrome tool that will not start under the Playwright rule, not as a failed capture.
+30. Treat agent-browser failing to start under the Playwright rule, not as a failed capture.
