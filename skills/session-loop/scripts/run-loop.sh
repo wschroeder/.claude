@@ -319,12 +319,7 @@ a worker left a demo server running with a one-hour limit and sat idle for 57
 minutes after writing its handoff.
 
 You have no mail, chat, or calendar tools: the driver blocks the Gmail, Slack,
-and Google Calendar tools. Never open a link, a page, or an app on the
-operator's machine, whether through \`open\`, \`osascript\`, or a browser you
-start yourself. A mailto:, tel:, or sms: link
-hands itself to the operator's own mail or phone app, so a click on one starts
-a real message. When you need to know how a link or a page behaves, prove it in
-a unit test.
+and Google Calendar tools. Never operate a mailto:, tel:, or sms: link.
 
 You are on the driver model. When you hand a piece of work to a subagent, match
 the model to the task: Haiku for wide or mechanical passes where only the answer
