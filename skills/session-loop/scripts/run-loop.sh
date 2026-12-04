@@ -1014,7 +1014,7 @@ import re, sys
 
 named = []
 for line in open(sys.argv[1]):
-    found = re.match(r"\s*(?:[-*]\s*)?(\S+?):", line)
+    found = re.match(r"\s*(?:[-*]\s*)?(\S+?):\d", line)
     if found and found.group(1) not in named:
         named.append(found.group(1))
 

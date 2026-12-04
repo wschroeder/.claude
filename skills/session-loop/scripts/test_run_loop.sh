@@ -1794,6 +1794,21 @@ check "the bound on same-file findings is 3" 3 \
   "$(awk -F= '/^MAX_SAME_FILE_FINDINGS=/ { print $2; exit }' "$LOOP")"
 drop_fixture
 
+# Only a file and line number names the file a finding is about. A reviewer's
+# hypothesis line and its bold labels also open with a word and a colon, and
+# they recur in every review whatever file the finding names.
+new_fixture
+export STUB_MODE=runs STUB_RUNS=4
+export STUB_VERDICT="FAIL
+- file@N@.txt:1 — the widget count is off by one
+- **Setup:** a widget list of two
+hypothesis: the count may be off elsewhere too"
+status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
+grep -q "reviews all found something in" "$ROOT/out.txt"
+check "findings on a new file each round never stop the run as one file" 1 $?
+unset STUB_MODE STUB_RUNS STUB_VERDICT
+drop_fixture
+
 # --- what the session says about its own work is heard first ---
 #
 # BLOCKED and DONE are statements a session makes on purpose; the same-file
