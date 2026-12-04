@@ -8,7 +8,7 @@ description: Runs a long build as a series of fresh Claude Code sessions instead
 1. Run the work as a series of fresh sessions that carry a written handoff instead of a transcript.
 2. Let each session run until its context reaches 170,000, checking itself at the four points under "Shaping a session", and hand off then, not after one piece of work.
 3. Hand off also after three consecutive failures of the same check, whatever the context number says.
-4. Treat 170,000 as a safety rail the operator sets, never as a cost knob to tune; `scripts/test_run_loop.sh` keeps `scripts/run-loop.sh` and `scripts/session_budget.py` in step on it.
+4. Treat 170,000 as a safety rail the operator sets, never as a cost knob to tune.
 
 ## When you are invoked, act. Do not just read.
 

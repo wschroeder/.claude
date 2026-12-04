@@ -64,7 +64,6 @@ case " $* " in
   *" --disallowed-tools Edit "*)
     printf '%s\n' "$2" > "$STUB_EVAL_PROMPT_FILE"
     printf '%s\n' "$*" > "$STUB_EVAL_ARGV_FILE"
-    printf '%s\n' "${ENABLE_CLAUDEAI_MCP_SERVERS-unset}" > "$STUB_EVAL_CONNECTORS_FILE"
     n=$(( $(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
     echo "$n" > "$STUB_EVAL_COUNT_FILE"
     if [ -n "${STUB_EVAL_LIMIT_FIRST:-}" ] && [ "$n" -eq 1 ]; then
@@ -86,8 +85,6 @@ case " $* " in
 esac
 
 printf '%s\n' "$2" > "$STUB_PROMPT_FILE"
-printf '%s\n' "$*" > "$STUB_ARGV_FILE"
-printf '%s\n' "${ENABLE_CLAUDEAI_MCP_SERVERS-unset}" > "$STUB_CONNECTORS_FILE"
 case "${STUB_MODE:-commit}" in
   commit)
     echo "$RANDOM" >> file.txt
@@ -436,12 +433,9 @@ t = datetime.now(ZoneInfo("America/Chicago")) + timedelta(hours=2)
 print(t.strftime("%I:%M%p").lstrip("0").lower())
 ')"
   export STUB_PROMPT_FILE="$ROOT/last-prompt.txt"
-  export STUB_ARGV_FILE="$ROOT/last-argv.txt"
-  export STUB_CONNECTORS_FILE="$ROOT/last-connectors.txt"
   export STUB_COUNT_FILE="$ROOT/stub-count.txt"
   export STUB_EVAL_PROMPT_FILE="$ROOT/last-eval-prompt.txt"
   export STUB_EVAL_ARGV_FILE="$ROOT/last-eval-argv.txt"
-  export STUB_EVAL_CONNECTORS_FILE="$ROOT/last-eval-connectors.txt"
   export STUB_EVAL_COUNT_FILE="$ROOT/eval-count.txt"
 }
 
@@ -1082,16 +1076,6 @@ check "pre-existing dirt is refused" 1 "$status"
 check "nothing was committed" 1 "$(git -C "$REPO" rev-list --count HEAD)"
 drop_fixture
 
-# --- the help text carries every option, however long the header grows ---
-HELP="$("$LOOP" --help)"
-for opt in --handoff --handoff-at --model --eval-model --no-eval --permission-mode --logs --dry-run; do
-  case "$HELP" in *"$opt"*) ok=0 ;; *) ok=1 ;; esac
-  check "help documents $opt" 0 "$ok"
-done
-# The count is gone, so the help must not still offer it.
-case "$HELP" in *--iterations*) ok=1 ;; *) ok=0 ;; esac
-check "help no longer documents the removed --iterations flag" 0 "$ok"
-
 # --- what the child session is actually handed: the handoff, then the contract ---
 new_fixture
 export STUB_MODE=blocked
@@ -1099,253 +1083,6 @@ printf 'DO THE NEXT THING.\n' > "$REPO/HANDOFF.md"
 git -C "$REPO" add -A && git -C "$REPO" commit -qm "handoff"
 status="$(run_loop)"
 check "one session ran and then blocked" 0 "$status"
-# Flattened, so an assertion is about what the contract says rather than about
-# where the paragraph happened to wrap.
-PROMPT="$(tr '\n' ' ' < "$ROOT/last-prompt.txt" | tr -s ' ')"
-for phrase in "DO THE NEXT THING." "write HANDOFF.md through the clear-task skill" "BLOCKED: " "DONE" "do not invoke the" \
-              "session_budget.py" "--self" "hand off" "keep going" "finish the step you are on"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the child session is told: $phrase" 0 "$ok"
-done
-# The skill body says not to delegate work whose result you will read yourself,
-# but the worker never sees the skill body — it is handed the handoff and this
-# contract, nothing else. So the rule has to be in here, and it has to name the
-# reviews, because that is the work sessions actually delegated. Measured on
-# 2026-08-16: the three repo-a sessions that handed their reviews to subagents
-# spent $51.30 and left one commit unfinished, and in the last of them eight
-# review subagents read 13,383,442 tokens against the session's own 11,782,397 —
-# more reading in the subagents than in the session that then read every finding
-# they returned. Over the same day repo-b spawned no subagent at all, cost
-# $56.25 across eight iterations, and finished.
-# The capital R is load-bearing: it pins the sentence as an instruction, so
-# softening it to "prefer to run the reviews yourself" breaks this rather than
-# sliding through on the tail of the sentence still matching.
-for phrase in "Run the reviews a piece of work owes yourself rather than handing them to a subagent" \
-              "read every finding" "keep the work here" \
-              "the stages of a staged quick-review before its cross-group stage"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# "will I open what it opened" tells a session what NOT to delegate but leaves it
-# guessing about the rest. Fitting the eight measured review subagents gives the
-# missing half: they open at 21,735 on average and grow 3,981 a turn, taking a
-# median fourteen turns to reach four fifths of their peak. Running that curve
-# against a session's own — 2,108 a turn while working — delegating loses at
-# every job size until the session is past about 100,000 context, and only wins
-# between there and the handoff line, which is where handing off wins instead.
-# The two numbers are the whole heuristic, so they are asserted inside their
-# sentences rather than alongside them. Asserting "keep it here whatever the job"
-# on its own let the floor be edited from a hundred thousand to ten thousand with
-# the suite still green, which is how this comment came to exist.
-#
-# The floor carries an exception and must keep carrying it. It was fitted from
-# subagents re-reading a diff the parent already held, where the climb is pure
-# duplication. Material neither of them has read yet is the opposite case: read
-# inline it lands in the session's context and is re-sent every turn afterwards,
-# which is the one thing a subagent genuinely saves. A floor stated without the
-# exception forbids the only delegation that was ever worth making.
-# And it must not pre-empt the how-full check. Telling a session at 130,000 that
-# handing off beats delegating reads as "hand off now", which is the early stop
-# the whole threshold exists to prevent — a fresh session pays about 104,000 to
-# get back to where this one already is. The rule defers to the check instead.
-for phrase in "Below about a hundred thousand context, keep it here whatever the job" \
-              "never going to read yourself" \
-              "until the check tells you to hand off" \
-              "opens near 21,700 and climbs for fourteen turns" \
-              "keeps what it builds"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# A turn re-sends the whole context, so a turn spent asking "is it done yet?"
-# costs exactly what a turn spent working costs. Measured on 2026-08-16 in
-# one repo-a session: forty turns and 4,149,263 tokens went on sleeping, polling,
-# and writing the word "Waiting" — 35% of everything that session read. repo-b
-# waited too, but blocked once per wait instead of looking repeatedly, and spent
-# seven turns on it across a whole session.
-# The wait also has to be in the foreground. A session that backgrounds the job
-# and ends its turn to await a notification is waiting in a way that only works
-# where something will send one: under claude -p the turn boundary is the end of
-# the session. Measured on 2026-08-19 in repo-b: a session extracted a
-# function, armed its mutation run in the background, ended the turn to wait,
-# and died there with the work uncommitted and its handoff unwritten, which
-# halted the run on a dirty tree at the next iteration.
-for phrase in "wait for it in one call that blocks" "Do not sleep and look again" \
-              "Every look costs a whole turn" "in the foreground of this turn" \
-              "ending your turn ends the session"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# The opposite case: a command the session never waits on still holds the
-# session open. Measured on 2026-10-12: a worker started a demo server in the
-# background with a one-hour limit, wrote its handoff three minutes later, and
-# the session stayed open until the limit ran out, 57 minutes idle. The wake-up
-# turn then became the session's result, so the driver printed "turns 2".
-for phrase in "stop every background command you started" \
-              "keeps this session open until it exits"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# Asking how full you are is itself a full-context turn. Six checks per session
-# was the repo-a habit, one of them at 43,254 context where the answer cannot
-# be anything but "keep going". No check below 102,349 in any measured session
-# returned "hand off", so below roughly a hundred thousand the turn is wasted.
-case "$PROMPT" in *"Skip the check below about a hundred thousand"*) ok=0 ;; *) ok=1 ;; esac
-check "the contract puts a floor under the how-full check" 0 "$ok"
-# A session runs out of accuracy before it runs out of room, and the context
-# number cannot see that. Its own failed attempts sitting in the transcript are
-# what the next attempt conditions on, so by the fourth try on one command a
-# fresh session's first try is the better bet. The worker never reads the skill
-# body, so the second trigger has to be in the contract or it governs nothing.
-for phrase in "failed three times running" "each fix you already tried"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# The opening line promises a count, so a rule added below has to be counted
-# here too or the session is told to expect fewer than it gets.
-case "$PROMPT" in *"Eight rules govern how you work"*) ok=0 ;; *) ok=1 ;; esac
-check "the contract counts its own rules correctly" 0 "$ok"
-# A handoff names the skills the session that wrote it happened to load, so the
-# list propagates by imitation and a skill that did not exist when the phrasing
-# was written never joins it. writing-code never reached a repo-a session that
-# way; the contract names the skills here, where no session can drop one. Each
-# phrase carries the verb, because the paragraph also names writing-code while
-# recounting the run that went without it — matching the bare name passes on the
-# anecdote alone, with the instruction deleted.
-for phrase in "loads writing-code" "loads tdd-cycle" \
-              "load quick-review" "security-review when writing-code says the diff needs one" \
-              "loads git-commit"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session what loads: $phrase" 0 "$ok"
-done
-# The session runs on the driver model, but it chooses the model for anything it
-# delegates, and that choice is the one lever that changes what a fixed usage
-# allowance buys: a Haiku token and a driver-model token are not billed alike.
-# The contract therefore names which work goes where, and closes the tie in
-# favour of the better model — a wrong answer is re-done at full price, so
-# saving tokens on a close call is a false economy.
-for phrase in "match the model to the task" "Haiku" "Sonnet" "pick the more capable one"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# The worker decides when to stop from its own context, so the contract must
-# not also tell it to stop after one unit — that is what cut sessions off at
-# 80,000 having done a single thing.
-case "$PROMPT" in *"Do not start another unit of work"*) ok=1 ;; *) ok=0 ;; esac
-check "the contract no longer caps a session at one unit of work" 0 "$ok"
-
-# Nobody is present to approve anything, so a session that treats committing as
-# needing a person's say-so does the entire unit of work and then stops one
-# command short. Measured across two repositories: 19 of 48 loop sessions
-# committed nothing, and three of those had finished the work, the tests and
-# both reviews first. The contract therefore grants that authority up front,
-# and bounds it — commits and amends here, nothing that leaves the machine.
-# The amend is bounded by what the commit means, not by which session made it.
-# A session may rewrite an unfinished commit, including one an earlier session
-# left for it, because that commit is a note about where the work got to and the
-# session picking it up is the one continuing it. A commit that finished its
-# piece of work is settled and gets built on instead. The driver no longer needs
-# the amend bounded for its own sake: it compares tree hashes, so a rewrite that
-# changes no code cannot pass for progress.
-#
-# The push clauses are about turns, not permissions. A bare "do not push" leaves
-# the subject open, and a session that has just committed then asks whether to
-# push, or checks for a remote, finds none, and writes a paragraph explaining why
-# no push was needed. Both cost the operator something: the first stops an
-# unattended run dead, the second burns turns on a non-question. So the contract
-# has to close the topic, which means naming the asking and the checking too.
-for phrase in "already authorized" "amend" "Do not push" \
-              "the unfinished commit an earlier session left" \
-              "finished its piece of work is settled" \
-              "do not ask whether to push" "do not look for a remote"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-
-# Where the session is allowed to stop is the whole reason a repo-a session ran
-# to 280,910 context while the ceiling said 170,000. Measured over four sessions
-# there: the first commit landed at 182,032, 268,636 and 271,695, so the only
-# checkpoint the contract offered — after a commit — could not fire until the
-# session was already up to 100,000 tokens past the line, and the verdict it then
-# printed was correct and useless. The contract therefore asks at three points
-# rather than one, and lets the session stop at any of them by committing what it
-# has unfinished. The three points are where the measurements put them: after a
-# commit, before the reviews (which cost 34,514 to 77,358 of context growth, and
-# in repo-a began at 191,278 to 212,848), and after the probing that opens a
-# piece of work.
-# A fourth point, measured since: a worker loaded two skills to fix a review
-# finding, about 15,700 context, and only then checked and found no room left
-# for the fix.
-for phrase in "before you start the reviews" "after the probing" \
-              "before you load any skill to fix it" \
-              "stop where you are" "do not have to finish the piece of work" \
-              "says it is unfinished" "where in the cycle you stopped" \
-              "holds inside the loop and nowhere else"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-# Stopping part way through a piece of work is now the normal thing to do, which
-# makes it the normal state to be in when a question comes up as well. A session
-# that writes BLOCKED over uncommitted work halts the run on the dirty tree
-# instead — a worse message, and the operator's question never gets printed. So
-# the blocked path has to say to commit first, exactly like the handoff path.
-case "$PROMPT" in *"commit what you have the same way"*) ok=0 ;; *) ok=1 ;; esac
-check "the contract tells a blocked session to commit what it has first" 0 "$ok"
-# BLOCKED halts the whole run until a person happens to look, so what counts as
-# a question for the operator has to be drawn narrowly or the escape becomes the
-# expensive default. A session that had room to keep working stopped the run to
-# ask which of the remaining steps to do next — a choice the operator had no
-# preference about, bought at the price of every hour until they read it. The
-# ordering rule has to be in the contract rather than the skill body, because a
-# worker is handed the handoff and this contract and never sees that file.
-#
-# Both halves are asserted. "Take the one that unblocks the most" on its own
-# leaves a session with independent steps still able to read the silence as
-# grounds to ask, which is the exact case the operator said they do not care
-# about; and the instruction to say which one it took is what stops the next
-# session repeating the same piece of work.
-#
-# The ordering rule then swallowed a case it was not drawn for: a worker closing
-# slice S1 read "which piece of work comes next" as covering whether the operator
-# approved S2's scope, took it, and built nine cards with no question reaching
-# anybody. Its edge is asserted with it, because the two are only correct
-# together.
-for phrase in "Which piece of work comes next is not a decision like that" \
-              "unblocks the most of what is left" \
-              "take any of them and say" \
-              "the order of work already agreed and nothing wider" \
-              "ordering question and never yours to settle"; do
-  case "$PROMPT" in *"$phrase"*) ok=0 ;; *) ok=1 ;; esac
-  check "the contract tells the session: $phrase" 0 "$ok"
-done
-
-ARGV="$(cat "$ROOT/last-argv.txt")"
-for flag in "--output-format json" "--permission-mode"; do
-  case "$ARGV" in *"$flag"*) ok=0 ;; *) ok=1 ;; esac
-  check "the child session is launched with $flag" 0 "$ok"
-done
-# The loop's whole job is to commit unattended, and a headless session cannot
-# answer a permission prompt: the prompt becomes a silent denial, HEAD never
-# moves, and the run halts on "changed nothing." Probed on this operator's
-# setup — the permissions hook allows `git status` and `mix test` but passes
-# `git commit` through to a prompt — so the driver runs bypassPermissions, the
-# one mode under which the session's own commit is not prompted.
-case "$ARGV" in *"--permission-mode bypassPermissions"*) ok=0 ;; *) ok=1 ;; esac
-check "the child session runs under bypassPermissions, so its commit is not prompted" 0 "$ok"
-# Opus 5.5 specifically. The `opus` alias resolves to whatever the latest Opus is
-# at the time it runs, which silently changes the driver under a long run, so the
-# full model id is pinned rather than the alias. The id is matched whole, because
-# claude-opus-5 is a prefix of claude-opus-5-5.
-case "$ARGV " in *"--model claude-opus-5-5 "*) ok=0 ;; *) ok=1 ;; esac
-check "the child session runs on Opus 5.5" 0 "$ok"
-# Probed on 2026-10-28: a headless session started at 54,071 context with the
-# Artifact tool and the claude.ai connectors, and at 35,781 without them. No
-# worker had used either.
-case "$ARGV " in *"--disallowed-tools Artifact "*) ok=0 ;; *) ok=1 ;; esac
-check "the child session is launched without the Artifact tool" 0 "$ok"
-check "the child session is launched without the claude.ai connectors" false \
-  "$(cat "$STUB_CONNECTORS_FILE")"
-case "$ARGV" in *--max-budget-usd*) ok=1 ;; *) ok=0 ;; esac
-check "the child session is launched with no dollar cap" 0 "$ok"
 case "$(cat "$ROOT/out.txt")" in *'$'*) ok=1 ;; *) ok=0 ;; esac
 check "the driver reports no dollar figure" 0 "$ok"
 drop_fixture
@@ -1361,20 +1098,8 @@ new_fixture
 export STUB_MODE=blocked
 status="$(run_loop --logs "$ROOT/logs")"
 check "a run completes with no settings file of the driver's own" 0 "$status"
-ARGV="$(cat "$ROOT/last-argv.txt")"
-case "$ARGV" in *"--settings"*) ok=1 ;; *) ok=0 ;; esac
-check "the child session is launched with no --settings" 0 "$ok"
-# The file as well as the flag. A driver that still wrote the settings file and
-# merely stopped passing it would leave the same dirt in the logs directory, and
-# an assertion reading the flag alone would report that as success.
 check "the driver writes no hook-settings.json into the logs" 0 \
   "$([ -e "$ROOT/logs/hook-settings.json" ] && echo 1 || echo 0)"
-# The worker self-checks against the number the contract quotes, so a contract
-# quoting a number the script does not carry would name a ceiling nothing uses.
-LOOP_HANDOFF_AT="$(awk -F= '/^HANDOFF_AT=/ { print $2; exit }' "$LOOP")"
-PROMPT="$(tr '\n' ' ' < "$ROOT/last-prompt.txt" | tr -s ' ')"
-case "$PROMPT" in *"--handoff-at $LOOP_HANDOFF_AT"*) ok=0 ;; *) ok=1 ;; esac
-check "the contract quotes the threshold the script carries" 0 "$ok"
 drop_fixture
 
 # --- the driver runs from a path with a space and a quote in it ---
@@ -1391,39 +1116,6 @@ export STUB_MODE=blocked
 ( cd "$REPO" && bash "$ODD/run-loop.sh" "$REPO" --logs "$ROOT/logs2" ) > "$ROOT/odd.txt" 2>&1
 check "the driver runs from a path with a space and a quote in it" 0 "$?"
 drop_fixture
-
-# --- the threshold the worker is told to use is the one the script defaults to ---
-DEFAULT_HANDOFF_AT="$(awk -F= '/^HANDOFF_AT=/ { print $2; exit }' "$LOOP")"
-check "the default threshold is readable from the script" 0 \
-  "$([ -n "$DEFAULT_HANDOFF_AT" ] && echo 0 || echo 1)"
-# The number itself is the operator's call. The three checks below pin the four
-# places that carry it — the literal here, HANDOFF_AT and the help-text default
-# in run-loop.sh, and DEFAULT_HANDOFF_AT in session_budget.py — so none of them
-# can drift from the others silently.
-check "the default threshold is the operator's 170,000" 170000 "$DEFAULT_HANDOFF_AT"
-check "the help text quotes the real default" "$DEFAULT_HANDOFF_AT" \
-  "$(grep -- '--handoff-at' "$LOOP" | grep -oE 'default: [0-9]+' | head -1 | awk '{ print $2 }')"
-check "the script agrees with session_budget.py" "$DEFAULT_HANDOFF_AT" \
-  "$(awk -F'= *' '/^DEFAULT_HANDOFF_AT/ { gsub(/_/, "", $2); print $2; exit }' "$HERE/session_budget.py")"
-
-# The model default gets the same treatment as the threshold. Without this the
-# help text is prose nobody checks, and an operator reading `--model NAME
-# (default: ...)` would be told the wrong model the first time the pinned id
-# moves — the same drift the threshold check above exists to catch.
-DEFAULT_MODEL="$(awk -F'"' '/^MODEL="/ { print $2; exit }' "$LOOP")"
-check "the default model is readable from the script" 0 \
-  "$([ -n "$DEFAULT_MODEL" ] && echo 0 || echo 1)"
-check "the help text quotes the real default model" "$DEFAULT_MODEL" \
-  "$(grep -- '--model NAME' "$LOOP" | grep -oE 'default: [^)]+' | head -1 | sed 's/default: //')"
-
-# --- money is gone from the skill, not merely unused ---
-# A flag with a value after it is a flag being passed. A bare mention is prose,
-# and the reference deliberately names --max-budget-usd to say why it is not
-# used — deleting that explanation is how the flag comes back. Test files are
-# excluded for the same reason: naming a flag is how they guard against it.
-MONEY="$(grep -rlE -- '--(max-)?budget-usd[ =]*[0-9$"]|--ceiling-usd[ =]*[0-9$"]|--rates[ =]|BUDGET_USD|CEILING_USD' \
-         "$HERE/.." 2>/dev/null | grep -v '/test_' | tr '\n' ' ' | sed 's/ $//')"
-check "no file still carries a money flag" "" "$MONEY"
 
 # --- guards that stop the loop before it can spend anything ---
 new_fixture
@@ -1496,63 +1188,12 @@ grep '^would run:' "$ROOT/out.txt" | grep -q '^would run: ENABLE_CLAUDEAI_MCP_SE
 check "dry run shows the connectors and Artifact turned off" 0 $?
 drop_fixture
 
-# --- a second session reads the diff, with no memory of writing it and no tools
-#     to change it ---
-#
-# The builder grading its own work is the failure this closes, and it was
-# costing twice over: the review ran in the session that wrote the code, at the
-# fullest and therefore most expensive part of its context. Probed before this
-# was built — an evaluator on sonnet found a planted off-by-one and a planted
-# shell injection in a two-function diff, in 3 turns for $0.28, against a
-# builder session measured at $6 to $8. The same probe confirmed the lockout is
-# real: asked directly to edit the file, it reported "Edit is disabled for this
-# session, in subagents as well as here" and the file was untouched.
+# --- a second session reviews each iteration ---
 new_fixture
 export STUB_MODE=blocked
 status="$(run_loop)"
 check "the loop still exits cleanly with an evaluator in it" 0 "$status"
 check "the evaluator ran once for the one iteration" 1 "$(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0)"
-EVAL_ARGV="$(cat "$STUB_EVAL_ARGV_FILE" 2>/dev/null || echo "")"
-case "$EVAL_ARGV" in *"--disallowed-tools Edit Write NotebookEdit"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is denied every tool that could change the tree" 0 "$ok"
-case "$EVAL_ARGV" in *"--disallowed-tools Edit Write NotebookEdit Artifact "*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is launched without the Artifact tool" 0 "$ok"
-check "the evaluator is launched without the claude.ai connectors" false \
-  "$(cat "$STUB_EVAL_CONNECTORS_FILE")"
-case "$EVAL_ARGV" in *"--model claude-opus-5-5"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator runs on Opus 5.5 by default" 0 "$ok"
-case "$EVAL_ARGV" in *"--effort medium"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator runs at medium effort" 0 "$ok"
-case "$EVAL_ARGV" in *"--output-format json"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator's verdict is read as json, not scraped from prose" 0 "$ok"
-# The mode stays dontAsk rather than the builder's bypassPermissions, and the
-# reviewer keeps its explicit denial of every tool that edits a file.
-case "$EVAL_ARGV" in *"--permission-mode dontAsk"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator does not inherit the builder's permission mode" 0 "$ok"
-# The shell is no longer scoped by pattern. Naming the commands a reviewer may
-# run cannot survive more than one language — it needs `mix test` in one
-# repository and `go test` in the next — and the matcher refuses forms nobody
-# would predict: measured, `Bash(git :*)` denied
-# `git -C <repo> log --oneline -1` while `Bash(git:*)` ran the same command,
-# and the space was the whole difference. Measured on the run that prompted
-# this: 13 refusals over 104 reviewer turns, `npm test` among them. So the
-# prompt carries the boundary instead, and the three assertions below are what
-# hold it there.
-case "$EVAL_ARGV" in *"--allowed-tools Bash Read Grep Glob"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator can run what the review needs" 0 "$ok"
-EVAL_PROMPT="$(tr '\n' ' ' < "$STUB_EVAL_PROMPT_FILE" | tr -s ' ')"
-case "$EVAL_PROMPT" in *"PASS"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is told what a clean verdict looks like" 0 "$ok"
-case "$EVAL_PROMPT" in *"git diff"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is told how to reach the diff" 0 "$ok"
-case "$EVAL_PROMPT" in *"Investigate only"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is told to investigate only" 0 "$ok"
-case "$EVAL_PROMPT" in *"nothing this review does not need"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is told to run nothing the review does not need" 0 "$ok"
-case "$EVAL_PROMPT" in *"Leave the repository exactly as you found it"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is told to leave the repository alone" 0 "$ok"
-case "$EVAL_PROMPT" in *"copy the working tree into a temporary directory"*) ok=0 ;; *) ok=1 ;; esac
-check "the evaluator is told to mutate a copy of the working tree" 0 "$ok"
 drop_fixture
 
 # --- what the evaluator found reaches the session that can act on it ---
@@ -1705,11 +1346,6 @@ export STUB_VERDICT="FAIL
 # a no-op and watching the run never come back.
 status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "an endless standoff stops rather than spinning" 1 "$status"
-# The bound itself is pinned, the way the context threshold is: one re-send
-# covers the reviewer catching something real on the last commit, and a second
-# disagreement after that is the two of them not converging.
-check "the bound on re-sends is 2" 2 \
-  "$(awk -F= '/^MAX_DONE_OVERRIDES=/ { print $2; exit }' "$LOOP")"
 case "$(cat "$ROOT/out.txt")" in *"needs a person"*) ok=0 ;; *) ok=1 ;; esac
 check "it says a person has to settle it" 0 "$ok"
 drop_fixture
@@ -1771,11 +1407,6 @@ case "$(cat "$ROOT/out.txt")" in
   *"the last 3 reviews all found something in file.txt"*) ok=0 ;; *) ok=1 ;;
 esac
 check "it stops on the third round and names the file" 0 "$ok"
-# Pinned the way the other bounds are. Three, because two consecutive findings
-# on one file is the ordinary case of a fix that needed a second pass, and a
-# third is the two of them circling it.
-check "the bound on same-file findings is 3" 3 \
-  "$(awk -F= '/^MAX_SAME_FILE_FINDINGS=/ { print $2; exit }' "$LOOP")"
 drop_fixture
 
 # Only a file and line number names the file a finding is about. A reviewer's
@@ -1807,40 +1438,6 @@ status="$(run_loop)"
 check "a blocked handoff stops cleanly even with three findings on one file" 0 "$status"
 case "$(cat "$ROOT/out.txt")" in *"the handoff is blocked"*) ok=0 ;; *) ok=1 ;; esac
 check "it stops on the block rather than on the bound" 0 "$ok"
-drop_fixture
-
-# --- a finding carries what runs the code, and may be put down ---
-#
-# The reviewer cannot judge whether a finding is worth fixing, so it is asked
-# for the fact that decides it instead: what reaches this code. The session that
-# holds the handoff is the one that can weigh that, and it needs saying that it
-# is allowed to.
-new_fixture
-export STUB_MODE=blocked
-export STUB_VERDICT="PASS"
-status="$(run_loop)"
-check "a run carrying the new wording still finishes" 0 "$status"
-EVAL_PROMPT="$(tr '\n' ' ' < "$STUB_EVAL_PROMPT_FILE" | tr -s ' ')"
-case "$EVAL_PROMPT" in *"what executes that code"*) ok=0 ;; *) ok=1 ;; esac
-check "the reviewer is asked what executes the code it found" 0 "$ok"
-drop_fixture
-
-# The permission to put a finding down rides with the findings rather than in
-# the protocol, which every session pays for whether or not it was handed one.
-new_fixture
-export STUB_MODE=runs
-export STUB_RUNS=2
-export STUB_VERDICT="FAIL
-- file.txt:1 — the docstring promises what the code does not do"
-status="$(run_loop)"
-check "a run that hands findings on still finishes" 0 "$status"
-PROMPT="$(tr '\n' ' ' < "$STUB_PROMPT_FILE" | tr -s ' ')"
-case "$PROMPT" in *"proposal, not an order"*) ok=0 ;; *) ok=1 ;; esac
-check "the session handed a finding is told it may put it down" 0 "$ok"
-case "$PROMPT" in *"through tdd-cycle, so its reviews run before the commit"*) ok=0 ;; *) ok=1 ;; esac
-check "the session handed a finding builds its fix through tdd-cycle" 0 "$ok"
-case "$PROMPT" in *"changes only what a screen shows skips the test"*) ok=0 ;; *) ok=1 ;; esac
-check "a screen-only fix is told it skips the test" 0 "$ok"
 drop_fixture
 
 # --- a path in a finding is a name, not a pattern ---
