@@ -15,3 +15,9 @@
 - Test coverage for the fix
 - Call-graph integration
 - Adversarial: does the fix create a new failure mode?
+
+## Break a back-and-forth
+
+1. Before you fix a finding in a second or later round, check the earlier rounds' fix records for the same surface: the same lines, function, test, or sentence of a document.
+2. If an earlier round of this loop already changed that surface, do not change it again: record the finding as a Note for the demo, naming both rounds, and treat the surface as finished for this loop.
+3. If a round's only Fix and Flag items are comments, docstrings, test names, or document wording, apply them once and end the loop without another round.

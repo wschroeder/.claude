@@ -509,4 +509,4 @@ description: Fast single-agent code review in nine structured angle passes, each
 5. After any fix, run another full round: all nine passes over the whole diff, plus targeted re-checks for the fix; a prior round's dismissals do not bind amended code.
 6. In a staged review, re-run each stage whose files changed and the cross-group stage, as [details/stages.md](details/stages.md) "After a fix" says.
 7. Write each re-round line with the command that re-read the diff after the fix and the time it ran: "Re-round after the fix to the date parser: `git diff 9f8e7d6 -- .` at 14:09Z, nothing new." If no command re-read the diff after the fix, then run it, or report one round and name the fix as unreviewed.
-8. Read [details/review-fix-loop.md](details/review-fix-loop.md) now, before deciding the loop is finished, for its stopping rules, targeted re-checks, and anti-anchoring.
+8. Read [details/review-fix-loop.md](details/review-fix-loop.md) now, before you fix anything in a second round and before deciding the loop is finished, for its stopping rules, its back-and-forth rule, targeted re-checks, and anti-anchoring.
