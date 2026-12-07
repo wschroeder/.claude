@@ -114,7 +114,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 1. Form the possessive singular of nouns with 's.
 2. In a series of three or more terms with a single conjunction, use a comma after each term except the last.
 3. Enclose parenthetic expressions between commas. Put a comma after a leading subordinate clause, before a trailing phrase or clause only when the sentence means the same without it, and before a trailing "because" only when a negative main clause would otherwise read ambiguously.
-4. Place a comma before "and" or "but" introducing an independent clause. Put no comma before a conjunction that joins two parts of one clause.
+4. Place a comma before "and" or "but" introducing an independent clause. Put no comma before a conjunction that joins two parts of one clause, except between two verbs that each give a separate instruction.
 5. Do not join independent clauses by a comma.
 6. Do not break sentences in two. When a second sentence completes or gives the content of the first, join them with a colon.
 7. A participial phrase at the beginning of a sentence must refer to the grammatical subject.
