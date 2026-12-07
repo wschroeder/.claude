@@ -128,6 +128,10 @@ git status --porcelain          # '??' entries are untracked
 - A scheme downgrade from `https://` to `http://`, or mixed content in a
   trusted-host comparison
 - Weak cryptographic algorithms or implementations
+- New or changed code that picks a quantum-vulnerable algorithm, such as RSA,
+  ECDSA, or elliptic-curve or classical Diffie-Hellman key exchange, where its
+  library offers a post-quantum or hybrid choice: ML-KEM (FIPS 203) or a hybrid
+  such as X25519MLKEM768 for key exchange, and ML-DSA (FIPS 204) for signatures
 - Improper key storage or management
 - Insufficient cryptographic randomness
 - Certificate validation bypasses
