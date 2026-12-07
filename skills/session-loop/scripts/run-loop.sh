@@ -206,13 +206,13 @@ authorized: the operator started this loop knowing that it commits. That
 authority covers amending too — a commit you made in this session, and the
 unfinished commit an earlier session left for you to carry on from, because that
 commit is a note about where the work got to and you are the one continuing it.
-A commit that finished its piece of work is settled: build on top of it rather
-than rewriting it. There is nobody present to ask, so finish the commit rather
+Build on top of a commit that finished its piece of work rather than rewriting
+it. There is nobody present to ask, so finish the commit rather
 than stopping to ask.
 
 Pushing is not part of this. Do not push, do not ask whether to push, and do not
-look for a remote to work out whether pushing would matter. That is settled
-outside the loop, so there is nothing to decide and nothing to report about it
+look for a remote to work out whether pushing would matter. The operator handles
+that outside the loop, so there is nothing for you to decide and nothing to report about it
 either way — commit, and carry on as though the subject had not come up.
 
 Ask how full you are at four points: after each commit, before you start the
@@ -225,12 +225,12 @@ Skip the check below about a hundred thousand context. Asking is itself a whole
 turn at whatever your context already is, and down there the answer cannot be
 anything but keep going.
 
-It prints your context so far and one of three verdicts. On "keep going", carry on
+It prints your context so far and one of three answers. On "keep going", carry on
 here: you have already paid to load this context, and a fresh session would
 spend about a hundred thousand tokens re-reading its way back to where you
-already are. Beside that verdict it prints the room left and what a handoff
+already are. Beside that answer it prints the room left and what a handoff
 through clear-task cost when it was measured. That is information about what
-your own handoff will cost once the verdict changes, not a second verdict, so do
+your own handoff will cost once the answer changes, not a second answer, so do
 not stop early on it. Measured: a run's readings said "keep going" up to 140,372
 of 170,000 and the session handed off anyway at about 157,000, on its own guess
 of what the next step would cost.
@@ -284,7 +284,7 @@ cross-group stage: they may run as parallel fresh agents that write their notes
 to disk, as quick-review's details/stages.md says, because you read their notes
 and never their diff.
 
-The same test settles anything else you might delegate: if you will open what the
+Apply the same test to anything else you might delegate: if you will open what the
 subagent opened, keep the work here. Below about a hundred thousand context, keep
 it here whatever the job, unless the subagent would be reading something you were
 never going to read yourself — a subagent opens near 21,700 and climbs for
@@ -347,7 +347,7 @@ someone happens to look.
 
 That is the order of work already agreed and nothing wider. Whether the
 operator agrees to a slice's scope or to the stories inside it is not an
-ordering question and never yours to settle: where a template stops for
+ordering question and never yours to decide: where a template stops for
 their approval, stop there too and write the BLOCKED line above.
 
 When the card you just moved was the slice's last, follow tdd-cycle step 4d and
@@ -381,7 +381,7 @@ it.
 
 Start with \`git diff $range\` and read whatever surrounding code you need to judge
 what you see there. You have a shell, and running something is often the
-shortest way to settle a question about this diff — run the project's own test
+shortest way to answer a question about this diff — run the project's own test
 command, check what a value actually holds, count what a string actually
 contains. Run nothing this review does not need, and nothing that installs,
 fetches, deploys, or reaches the network. Leave the repository exactly as you
@@ -441,7 +441,7 @@ FINDINGS_IN=""
 # disagrees before the run stops and asks for a person. Two, because one
 # re-send covers the ordinary case — the reviewer caught something real on the
 # last commit and the next session fixes it — and a second disagreement after
-# that is the two of them not converging, which spending more will not settle.
+# that is the two of them not converging, which spending more will not end.
 MAX_DONE_OVERRIDES=2
 DONE_OVERRIDES=0
 # The same bound for a session that hands off BLOCKED over unfixed findings.
@@ -648,7 +648,7 @@ $PENDING_FINDINGS"
       exit 0
     fi
     # A session that keeps declaring victory against a reviewer that keeps
-    # disagreeing is a standoff, and an unbounded loop settles it by spending
+    # disagreeing is a standoff, and an unbounded loop ends it only by spending
     # until the account runs out.
     if [ "$DONE_OVERRIDES" -ge "$MAX_DONE_OVERRIDES" ]; then
       printf 'stopping: the work has said it is finished %s times running and the reviewer\n' \
@@ -885,7 +885,7 @@ RECORD
   # It does NOT inherit $PERMISSION_MODE, because the builder needs
   # bypassPermissions to commit unattended and a reader needs no such thing.
   #
-  # What the reader may run is settled by the prompt, not by a pattern. An
+  # The prompt decides what the reader may run, not a pattern. An
   # allowlist of command names cannot span languages — the same reviewer needs
   # `mix test` in one repository and `go test` in the next — and the matcher
   # refuses forms nobody would predict: measured, `Bash(git :*)` denied
@@ -945,12 +945,12 @@ RECORD
         "$EVAL_STATUS" "$EVAL_LOG"
     else
       FINDINGS_FILE="$LOGS/findings-$(date -u +%Y%m%dT%H%M%S)-$i.md"
-      # The verdict comes back on stdout and the findings go to a file python
+      # The answer comes back on stdout and the findings go to a file python
       # opens itself. Splitting them across stdout and stderr instead would put
       # a redirect after a heredoc terminator, which is a shape that parses but
       # does not do what it reads like — measured: the file was written and the
       # findings never reached the next prompt.
-      VERDICT="$(python3 - "$EVAL_LOG" "$FINDINGS_FILE" <<'VERDICT'
+      ANSWER="$(python3 - "$EVAL_LOG" "$FINDINGS_FILE" <<'ANSWER'
 import json, sys
 
 try:
@@ -964,34 +964,34 @@ except Exception:
 # writes one sentence of preamble first still answered — measured: a real run
 # returned "No callers exist yet. I can reason about the slice arithmetic
 # directly without needing to execute it." and then FAIL and its findings.
-# Requiring line one would have thrown that away, so the verdict is the first
+# Requiring line one would have thrown that away, so the answer is the first
 # line that is exactly PASS or FAIL and the findings are what follows it.
 # Matching a bare line rather than a substring keeps a finding that discusses a
-# failing test from being read as the verdict.
-verdict, body = "UNCLEAR", text
+# failing test from being read as the answer.
+answer, body = "UNCLEAR", text
 lines = text.split("\n")
 for n, line in enumerate(lines):
     if line.strip() in ("PASS", "FAIL"):
-        verdict = line.strip()
+        answer = line.strip()
         body = "\n".join(lines[n + 1:]).strip()
         break
 
-if verdict == "PASS":
+if answer == "PASS":
     print("PASS")
     sys.exit(0)
 with open(sys.argv[2], "w") as fh:
     fh.write(body + "\n")
-print(verdict)
-VERDICT
+print(answer)
+ANSWER
 )"
 
-      case "$VERDICT" in
+      case "$ANSWER" in
         PASS)
           LATCHED_PATHS=""
           LATCH_COUNT=0
           printf '  the reviewer read it and found nothing\n' ;;
         FAIL|UNCLEAR)
-          if [ "$VERDICT" = UNCLEAR ]; then
+          if [ "$ANSWER" = UNCLEAR ]; then
             printf '  the reviewer did not answer PASS or FAIL; passing on what it said. See %s\n' \
               "$FINDINGS_FILE"
           else
@@ -1053,7 +1053,7 @@ $(cat "$FINDINGS_FILE")
 
 " ;;
         *)
-          printf '  could not read the reviewer verdict. See %s\n' "$EVAL_LOG" ;;
+          printf '  could not read the answer from the reviewer. See %s\n' "$EVAL_LOG" ;;
       esac
     fi
   fi

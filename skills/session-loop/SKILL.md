@@ -62,7 +62,7 @@ Load the session-loop skill for <repository path> and launch the loop.
 
 1. Read `HANDOFF.md`. Treat it as blocked if the first line starts `BLOCKED:`, or if the first item under "Next steps" depends on something under "Open questions for you".
 2. Do not start the loop. Put each decision in its own paragraph, in the operator's terms, with your recommendation and what cuts against it.
-3. If the session stopped only to ask which remaining step to do next, settle it yourself: write in the one that unblocks the most of what is left, or any of them where nothing waits on anything else, and launch.
+3. If the session stopped only to ask which remaining step to do next, choose it yourself: write in the one that unblocks the most of what is left, or any of them where nothing waits on anything else, and launch.
 4. Answer the operator's feedback before you file it: say where the design documents already stand on what they asked, and look up any answer that turns on the product's own domain. If what you find disagrees with what they asked for, put that to them in one line and wait.
 5. Before you return to step 5, edit `HANDOFF.md` yourself: delete the `BLOCKED:` line and write the decision into the next steps, because the driver halts again on an unchanged first line.
 6. If the feedback closes a slice rather than unblocking a step inside one, rewrite the handoff through `clear-task` instead of editing it.
@@ -100,7 +100,7 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py <repo> --since <
 4. Say what landed, where each session handed off (the `ctx_end` column), and why the loop stopped.
 5. If it stopped on `DONE`, say the work is complete.
 6. If it stopped on `BLOCKED:` or on one of the driver's own rules, such as sessions that commit nothing or the same finding three times, read the first line of `HANDOFF.md` against step 4, pick the next step yourself, and hand off through `clear-task` without asking. Put only a demo approval or a question about the product to the operator, and offer to resume.
-7. Read the handoff's "Open questions for you". Settle each question that is yours, and carry each one that is the operator's into the ask, the demo ask included.
+7. Read the handoff's "Open questions for you". Decide each question that is yours, and carry each one that is the operator's into the ask, the demo ask included.
 8. If that question asks for a demo, load `demo-task` and enter it at Section 3, not Section 4. Start the demo server first with the command the demo file's steps name.
 9. If the worker's walk record names the commit at HEAD, open its captures with Read and check each after-capture against its step; walk every step yourself, capturing as you go, only when HEAD has moved since that walk. Do either before Section 4 composes the ask.
 10. After a walk, reset the demo's data, start the server again, and leave it running for the operator, as demo-task Section 3 says.

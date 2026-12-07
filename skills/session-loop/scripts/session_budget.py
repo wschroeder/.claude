@@ -958,7 +958,7 @@ def hit_session_limit(records: List[dict]) -> bool:
 
 # What writing the handoff itself costs, measured on one project's S5 run: 15,372
 # through clear-task, 25,678 for the commit and clear-task together once the hook
-# had fired. It never moves the hand-off verdict or its exit code: a verdict that
+# had fired. It never moves the hand-off answer or its exit code: an answer that
 # fires this much early teaches the session to stop that much early. Under it, the
 # line tells the session to finish its step and hand off rather than start
 # another. Measured: told "keep going; 8,818 of room", a session started a new
@@ -1302,11 +1302,11 @@ def self_check(project: str, threshold: int, as_json: bool) -> int:
     room = threshold - stats.ctx_end
     # The in-flight turn is not written until it completes, so this reads the
     # last finished one.
-    # The action rides on the verdict because a check fired mid-template has no
+    # The action rides on the answer because a check fired mid-template has no
     # instruction beside it, where a template's Section 0 states one. Measured: a
     # session read "turn 57, context 211,725 of 170,000 - hand off", quoted it
     # back in its own evidence block, and carried on to end at 231,172.
-    verdict = (
+    answer = (
         "hand off: commit what you have with a subject saying it is unfinished, "
         "write the handoff through clear-task, and stop."
         if over else
@@ -1332,11 +1332,11 @@ def self_check(project: str, threshold: int, as_json: bool) -> int:
         }, indent=2))
     else:
         # The session id is here because the lookup above can land on a
-        # neighbour's transcript, and a verdict with no name on it gives the
+        # neighbour's transcript, and an answer with no name on it gives the
         # reader no way to notice that it did.
         print("%s: turn %d, context %s of %s — %s"
               % (os.path.basename(path)[: -len(".jsonl")], stats.turns,
-                 "{:,}".format(stats.ctx_end), "{:,}".format(threshold), verdict))
+                 "{:,}".format(stats.ctx_end), "{:,}".format(threshold), answer))
     return 3 if over else 0
 
 
@@ -1355,7 +1355,7 @@ def pending_handoff_path(transcript_path: str, session_id: str) -> str:
 
 
 def hook_check(threshold: int) -> int:
-    """The same verdict as --self, but nobody had to decide to ask for it.
+    """The same answer as --self, but nobody had to decide to ask for it.
 
     The contract names three moments to check: after each commit, before the
     reviews a piece of work owes, and after the probing that opens one. All
@@ -1398,9 +1398,9 @@ def hook_check(threshold: int) -> int:
     #
     # Neither message names HANDOFF.md. Whether the handoff is a file or a block
     # the operator copies depends on who reads it next, and clear-task's own
-    # section 0 settles that from a pgrep — so naming the file here would answer
+    # section 0 decides that from a pgrep — so naming the file here would answer
     # that question before the check ran. Measured: eleven sessions in one run
-    # read a verdict naming the file and all eleven wrote a block instead,
+    # read an answer naming the file and all eleven wrote a block instead,
     # because clear-task ran afterwards and overrode it.
     #
     # Naming the skill is what stops the second step being improvised. Measured:

@@ -317,7 +317,7 @@ class HandoffPoint(unittest.TestCase):
 
 
 class SelfCheck(unittest.TestCase):
-    """The verdict a worker acts on after every commit.
+    """The answer a worker acts on after every commit.
 
     Two strings and two exit codes are the whole contract: the driver's
     protocol block quotes them, and a worker decides whether to keep working
@@ -365,7 +365,7 @@ class SelfCheck(unittest.TestCase):
         self.assertNotIn("keep going", out)
         self.assertEqual(code, 3)
 
-    def test_the_hand_off_verdict_names_what_to_do(self):
+    def test_the_hand_off_answer_names_what_to_do(self):
         self.write("s-big", 250_000)
         _, out, _ = self.run_check()
         self.assertEqual(
@@ -421,12 +421,12 @@ class SelfCheck(unittest.TestCase):
         self.assertEqual(self.run_check(threshold=150_000)[0], 0)
 
     def test_the_output_names_the_session_it_measured(self):
-        # The fallback can land on a different session's transcript, and a
-        # verdict with no name attached gives a worker no way to notice.
+        # The fallback can land on a different session's transcript, and an
+        # answer with no name attached gives a worker no way to notice.
         self.write("s-small", 30_000)
         self.assertIn("s-small", self.run_check()[1])
 
-    def test_json_mode_carries_the_same_verdict_as_a_field(self):
+    def test_json_mode_carries_the_same_answer_as_a_field(self):
         self.write("s-big", 250_000)
         code, out, _ = self.run_check(as_json=True)
         payload = json.loads(out)
@@ -442,9 +442,9 @@ class SelfCheck(unittest.TestCase):
         self.assertFalse(payload["past_handoff_point"])
         self.assertEqual(code, 0)
 
-    def test_a_project_directory_with_no_transcripts_is_an_error_not_a_verdict(self):
+    def test_a_project_directory_with_no_transcripts_is_an_error_not_an_answer(self):
         # Reachable when the project directory exists but the session has not
-        # written its first turn yet. A verdict here would be invented.
+        # written its first turn yet. An answer here would be invented.
         os.environ.pop("CLAUDE_CODE_SESSION_ID", None)
         empty = os.path.join(self.dir, "empty-project")
         os.makedirs(empty)
@@ -623,7 +623,7 @@ class CutOffByTheLimit(unittest.TestCase):
         self.assertFalse(sb.hit_session_limit([assistant("2026-08-10T00:00:00Z")]))
 
 
-class Verdict(unittest.TestCase):
+class Answer(unittest.TestCase):
     """The one judgement the driver reads: is delegation paying for itself?"""
 
     def test_fanout_is_subagent_context_over_the_session_s_own(self):
@@ -726,9 +726,9 @@ class HookCheck(unittest.TestCase):
 
     def test_the_message_leaves_the_artifact_to_clear_task(self):
         # Whether the handoff is a file or a block the operator copies depends
-        # on who reads it next, and clear-task's own section 0 settles that
+        # on who reads it next, and clear-task's own section 0 decides that
         # from a pgrep. Naming the file here answers that question before the
-        # check has run. Measured: eleven sessions in one run read a verdict
+        # check has run. Measured: eleven sessions in one run read an answer
         # naming HANDOFF.md, and all eleven wrote a block for the operator
         # instead, because clear-task ran afterwards and overrode it. Nothing
         # broke, and nothing was stopping it from breaking.
@@ -776,13 +776,13 @@ class HookCheck(unittest.TestCase):
     def test_a_transcript_with_no_usage_yet_is_silently_ignored(self):
         # The first tool call of a session can land before any turn carrying
         # usage has been written. There is no number to judge, so there is no
-        # verdict to give.
+        # answer to give.
         path = os.path.join(self.dir, "empty.jsonl")
         open(path, "w").close()
         code, out, err = self.run_hook({"transcript_path": path})
         self.assertEqual((code, out, err), (0, "", ""))
 
-    def test_a_half_written_last_line_does_not_break_the_verdict(self):
+    def test_a_half_written_last_line_does_not_break_the_answer(self):
         # Transcripts are appended to live, so the hook routinely opens one
         # mid-write. The turns already complete still have to be read.
         path = self.transcript(40_000, 180_000)

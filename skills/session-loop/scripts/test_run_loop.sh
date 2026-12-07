@@ -70,12 +70,12 @@ case " $* " in
       printf '{"type":"result","subtype":"success","is_error":true,"num_turns":16,"terminal_reason":"api_error","api_error_status":429,"result":"You\u0027ve hit your session limit \u00b7 resets %s (America/Chicago)"}\n' "$STUB_RESET_AT"
       exit 1
     fi
-    # STUB_VERDICT_FIRST lets a run go FAIL then PASS, which is the only way to
+    # STUB_ANSWER_FIRST lets a run go FAIL then PASS, which is the only way to
     # see whether findings are cleared once they stop being found.
-    if [ -n "${STUB_VERDICT_FIRST:-}" ] && [ "$n" -eq 1 ]; then
-      V="$STUB_VERDICT_FIRST"
+    if [ -n "${STUB_ANSWER_FIRST:-}" ] && [ "$n" -eq 1 ]; then
+      V="$STUB_ANSWER_FIRST"
     else
-      V="${STUB_VERDICT:-PASS}"
+      V="${STUB_ANSWER:-PASS}"
     fi
     # @N@ becomes the review's number, so each review can name a different file
     # and the same-file bound never fires.
@@ -789,7 +789,7 @@ drop_fixture
 new_fixture
 export STUB_MODE=runs
 export STUB_RUNS=1
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the widget count is off by one"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
@@ -800,14 +800,14 @@ FINDINGS_NAME="$(basename "$(ls "$ROOT/logs"/findings-*.md 2>/dev/null | tail -n
 STOP_TEXT="$(sed -n '/stopping: the handoff is blocked/,$p' "$ROOT/out.txt")"
 case "$STOP_TEXT" in *"$FINDINGS_NAME"*) ok=0 ;; *) ok=1 ;; esac
 check "a blocked stop names the findings file still pending" 0 "$ok"
-unset STUB_RUNS STUB_VERDICT
+unset STUB_RUNS STUB_ANSWER
 drop_fixture
 
 # The same, when the blocking session had nothing to commit: the findings are
 # the previous session's, still pending.
 new_fixture
 export STUB_MODE=committhenblock
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the widget count is off by one"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
@@ -818,7 +818,7 @@ FINDINGS_NAME="$(basename "$(ls "$ROOT/logs"/findings-*.md 2>/dev/null | tail -n
 STOP_TEXT="$(sed -n '/stopping: the handoff is blocked/,$p' "$ROOT/out.txt")"
 case "$STOP_TEXT" in *"$FINDINGS_NAME"*) ok=0 ;; *) ok=1 ;; esac
 check "a blocked stop with nothing committed names the pending findings file" 0 "$ok"
-unset STUB_VERDICT
+unset STUB_ANSWER
 drop_fixture
 
 # --- a blocked handoff with the reviewer's findings unfixed goes back for one
@@ -830,9 +830,9 @@ drop_fixture
 # operator got a demo request on top of a known weak test.
 new_fixture
 export STUB_MODE=blocked
-export STUB_VERDICT_FIRST="FAIL
+export STUB_ANSWER_FIRST="FAIL
 - file.txt:1 — the widget count is off by one"
-export STUB_VERDICT=PASS
+export STUB_ANSWER=PASS
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
 check "a blocked handoff with findings pending is sent back, then stops with success" 0 "$status"
@@ -843,14 +843,14 @@ grep -q "keep its BLOCKED line" "$ROOT/last-prompt.txt"
 check "the session sent back is told to keep the question for the operator" 0 $?
 grep -q "Sending it back rather than stopping (1 of 2)" "$ROOT/out.txt"
 check "the send-back is reported with its count" 0 $?
-unset STUB_VERDICT_FIRST STUB_VERDICT
+unset STUB_ANSWER_FIRST STUB_ANSWER
 drop_fixture
 
 # A session that keeps blocking while the reviewer keeps finding something gets
 # two more tries, then the run stops on the question for a person.
 new_fixture
 export STUB_MODE=blocked
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the widget count is off by one"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
@@ -858,7 +858,7 @@ check "a blocked handoff the reviewer never clears still stops on the question" 
 check "a blocked handoff is sent back at most twice" 4 "$(git -C "$REPO" rev-list --count HEAD)"
 grep -q "stopping: the handoff is blocked" "$ROOT/out.txt"
 check "the final stop is reported as blocked" 0 $?
-unset STUB_VERDICT
+unset STUB_ANSWER
 drop_fixture
 
 # The same, with each review naming a different file, so the same-file bound
@@ -868,7 +868,7 @@ drop_fixture
 new_fixture
 export STUB_MODE=blocked
 export STUB_BLOCKED_COMMITS=5
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file@N@.txt:1 — the widget count is off by one"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
@@ -877,7 +877,7 @@ check "the bound on blocked send-backs holds when each finding names a new file"
   "$(git -C "$REPO" rev-list --count HEAD)"
 grep -q "stopping: the handoff is blocked" "$ROOT/out.txt"
 check "the run stops on the question once the bound is reached" 0 $?
-unset STUB_BLOCKED_COMMITS STUB_VERDICT
+unset STUB_BLOCKED_COMMITS STUB_ANSWER
 drop_fixture
 
 # A blocked handoff over a dirty tree is not sent back, even with findings
@@ -885,7 +885,7 @@ drop_fixture
 # a session sent back would reach the dirty-tree stop, which prints neither.
 new_fixture
 export STUB_MODE=blockedcommitdirty
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the widget count is off by one"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
@@ -896,19 +896,19 @@ grep -q "pick a colour" "$ROOT/out.txt"
 check "the question is printed beside the dirty tree" 0 $?
 grep -q "left work uncommitted" "$ROOT/out.txt"
 check "the uncommitted work is named beside the question" 0 $?
-unset STUB_VERDICT
+unset STUB_ANSWER
 drop_fixture
 
 new_fixture
 new_other_repo
 export STUB_MODE=blockedcommitdirty STUB_DIRT_REPO="$STUB_OTHER_REPO"
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the widget count is off by one"
 mkdir -p "$ROOT/logs"
 run_loop --logs "$ROOT/logs" --also-watch "$STUB_OTHER_REPO" >/dev/null
 grep -q "Sending it back" "$ROOT/out.txt"
 check "a blocked handoff over a dirty watched repository is not sent back" 1 $?
-unset STUB_VERDICT STUB_DIRT_REPO
+unset STUB_ANSWER STUB_DIRT_REPO
 drop_fixture
 
 # --- work left half-applied stops the loop before it starts another session ---
@@ -1198,21 +1198,21 @@ drop_fixture
 
 # --- what the evaluator found reaches the session that can act on it ---
 #
-# A verdict nobody reads is worth nothing. On FAIL the findings go in front of
+# An answer nobody reads is worth nothing. On FAIL the findings go in front of
 # the next builder's handoff, rather than into a file in the repository: writing
 # them into the tree would leave it dirty, and the driver's own dirty-tree gate
 # would then halt the run on the evidence it just produced.
 new_fixture
 export STUB_MODE=runs
 export STUB_RUNS=3
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the widget count is off by one"
 # A logs directory inside the fixture, not the shared default: the default is
 # not cleaned between fixtures, so a findings file left by an earlier scenario
 # would make this pass whether or not this run wrote one.
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
-check "a failing verdict does not by itself stop the run" 0 "$status"
+check "a failing answer does not by itself stop the run" 0 "$status"
 NEXT_PROMPT="$(tr '\n' ' ' < "$STUB_PROMPT_FILE" | tr -s ' ')"
 case "$NEXT_PROMPT" in *"the widget count is off by one"*) ok=0 ;; *) ok=1 ;; esac
 check "the next session is handed what the evaluator found" 0 "$ok"
@@ -1222,16 +1222,16 @@ check "the findings are kept where the operator can read them" 1 \
   "$([ -n "$(ls "$ROOT/logs"/findings-*.md 2>/dev/null)" ] && echo 1 || echo 0)"
 drop_fixture
 
-# --- a clean verdict adds nothing to the next prompt ---
+# --- a clean answer adds nothing to the next prompt ---
 new_fixture
 export STUB_MODE=runs
 export STUB_RUNS=3
-export STUB_VERDICT="PASS"
+export STUB_ANSWER="PASS"
 status="$(run_loop)"
 check "a clean run still finishes" 0 "$status"
 NEXT_PROMPT="$(cat "$STUB_PROMPT_FILE")"
 case "$NEXT_PROMPT" in *"found the following"*) ok=1 ;; *) ok=0 ;; esac
-check "a passing verdict puts no findings block in the next prompt" 0 "$ok"
+check "a passing answer puts no findings block in the next prompt" 0 "$ok"
 drop_fixture
 
 # --- a reviewer that clears its throat first has still answered ---
@@ -1242,40 +1242,40 @@ drop_fixture
 # handed the next session the preamble as though it were a finding.
 new_fixture
 export STUB_MODE=blocked
-# The preamble names a verdict word on purpose. Scanning for PASS or FAIL as a
+# The preamble names an answer word on purpose. Scanning for PASS or FAIL as a
 # substring rather than as the whole line reads this first sentence as the
-# answer, and the run then has a verdict it cannot act on at all.
-export STUB_VERDICT="I checked whether the existing tests PASS, and they do.
+# answer, and the run then has an answer it cannot act on at all.
+export STUB_ANSWER="I checked whether the existing tests PASS, and they do.
 
 FAIL
 - util.py:3 — take() returns size + 1 items, not size"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
-check "a verdict behind a preamble still runs cleanly" 0 "$status"
+check "an answer behind a preamble still runs cleanly" 0 "$status"
 FOUND="$(cat "$ROOT/logs"/findings-*.md 2>/dev/null)"
 case "$FOUND" in *"take() returns size + 1 items"*) ok=0 ;; *) ok=1 ;; esac
 check "the finding behind a preamble is kept" 0 "$ok"
 case "$FOUND" in *"I checked whether"*) ok=1 ;; *) ok=0 ;; esac
 check "the preamble is not passed on as a finding" 0 "$ok"
-# What the driver says it did is the discriminating check. Read the verdict as a
-# substring and the preamble sentence becomes the verdict — a value no branch
+# What the driver says it did is the discriminating check. Read the answer as a
+# substring and the preamble sentence becomes the answer — a value no branch
 # below matches, so the run reports it could not read the reviewer at all and
 # the findings reach nobody, while the findings file still looks correct.
 case "$(cat "$ROOT/out.txt")" in
   *"the reviewer found something"*) ok=0 ;;
   *) ok=1 ;;
 esac
-check "the run reports a finding rather than an unreadable verdict" 0 "$ok"
+check "the run reports a finding rather than an unreadable answer" 0 "$ok"
 drop_fixture
 
-# --- a line about a failing test is not mistaken for the verdict ---
+# --- a line about a failing test is not mistaken for the answer ---
 new_fixture
 export STUB_MODE=blocked
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - t.py:9 — the test named for a FAIL case asserts PASS instead"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
-check "a finding mentioning the verdict words still runs" 0 "$status"
+check "a finding mentioning the answer words still runs" 0 "$status"
 case "$(cat "$ROOT/logs"/findings-*.md 2>/dev/null)" in
   *"the test named for a FAIL case asserts PASS instead"*) ok=0 ;; *) ok=1 ;; esac
 check "a finding that mentions PASS and FAIL survives intact" 0 "$ok"
@@ -1288,13 +1288,13 @@ drop_fixture
 # and told to deal with them first. It re-reads the diff, finds them gone, and
 # the loop pays for that on every remaining iteration. A run that fails once and
 # then passes is the only shape that shows it, which is why the stub can vary
-# its verdict at all.
+# its answer at all.
 new_fixture
 export STUB_MODE=runs
 export STUB_RUNS=3
-export STUB_VERDICT_FIRST="FAIL
+export STUB_ANSWER_FIRST="FAIL
 - file.txt:1 — a stale finding that gets fixed straight away"
-export STUB_VERDICT="PASS"
+export STUB_ANSWER="PASS"
 status="$(run_loop)"
 check "a run that fails once then passes still finishes" 0 "$status"
 case "$(cat "$STUB_PROMPT_FILE")" in
@@ -1302,7 +1302,7 @@ case "$(cat "$STUB_PROMPT_FILE")" in
   *) ok=0 ;;
 esac
 check "findings are not repeated to sessions after they stop being found" 0 "$ok"
-unset STUB_VERDICT_FIRST
+unset STUB_ANSWER_FIRST
 drop_fixture
 
 # --- "finished" is not the last word while the reviewer is still holding
@@ -1317,9 +1317,9 @@ drop_fixture
 # the agent does not get to make about its own work.
 new_fixture
 export STUB_MODE=donethenfix
-export STUB_VERDICT_FIRST="FAIL
+export STUB_ANSWER_FIRST="FAIL
 - file.txt:1 — the last commit left the counter off by one"
-export STUB_VERDICT="PASS"
+export STUB_ANSWER="PASS"
 status="$(run_loop)"
 check "a run sent back and then cleared still ends cleanly" 0 "$status"
 check "the session that said DONE was asked again" 2 "$(cat "$STUB_COUNT_FILE")"
@@ -1328,7 +1328,7 @@ case "$(cat "$STUB_PROMPT_FILE")" in
 check "the session sent back is told what was found" 0 "$ok"
 case "$(cat "$ROOT/out.txt")" in *"Sending it back rather than stopping"*) ok=0 ;; *) ok=1 ;; esac
 check "the run says why it did not stop at DONE" 0 "$ok"
-unset STUB_VERDICT_FIRST
+unset STUB_ANSWER_FIRST
 drop_fixture
 
 # --- but sending it back cannot go on forever ---
@@ -1338,7 +1338,7 @@ drop_fixture
 # out. It stops and says a person is needed instead.
 new_fixture
 export STUB_MODE=alwaysdone
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — still wrong"
 # Under a wall clock, because the failure this guards against is a loop that
 # never ends. Without the timeout a counter that stops advancing does not fail
@@ -1347,13 +1347,13 @@ export STUB_VERDICT="FAIL
 status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "an endless standoff stops rather than spinning" 1 "$status"
 case "$(cat "$ROOT/out.txt")" in *"needs a person"*) ok=0 ;; *) ok=1 ;; esac
-check "it says a person has to settle it" 0 "$ok"
+check "it says a person has to decide it" 0 "$ok"
 drop_fixture
 
 # --- the operator can move it or switch it off ---
 new_fixture
 export STUB_MODE=blocked
-export STUB_VERDICT="PASS"
+export STUB_ANSWER="PASS"
 status="$(run_loop --eval-model opus)"
 check "--eval-model is accepted" 0 "$status"
 case "$(cat "$STUB_EVAL_ARGV_FILE")" in *"--model opus"*) ok=0 ;; *) ok=1 ;; esac
@@ -1394,7 +1394,7 @@ drop_fixture
 # the case where nobody claims to be finished.
 new_fixture
 export STUB_MODE=commit
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the docstring promises what the code does not do"
 # Under a wall clock, for the same reason the standoff bound is: a counter that
 # never advances hangs the suite instead of failing it.
@@ -1414,14 +1414,14 @@ drop_fixture
 # they recur in every review whatever file the finding names.
 new_fixture
 export STUB_MODE=runs STUB_RUNS=4
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file@N@.txt:1 — the widget count is off by one
 - **Setup:** a widget list of two
 hypothesis: the count may be off elsewhere too"
 status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
 grep -q "reviews all found something in" "$ROOT/out.txt"
 check "findings on a new file each round never stop the run as one file" 1 $?
-unset STUB_MODE STUB_RUNS STUB_VERDICT
+unset STUB_MODE STUB_RUNS STUB_ANSWER
 drop_fixture
 
 # --- what the session says about its own work is heard first ---
@@ -1432,7 +1432,7 @@ drop_fixture
 new_fixture
 export STUB_MODE=runs
 export STUB_RUNS=3
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - file.txt:1 — the same thing again"
 status="$(run_loop)"
 check "a blocked handoff stops cleanly even with three findings on one file" 0 "$status"
@@ -1448,7 +1448,7 @@ drop_fixture
 # standing in, and one entry carrying a `*` would silently become several.
 new_fixture
 export STUB_MODE=commit
-export STUB_VERDICT="FAIL
+export STUB_ANSWER="FAIL
 - *.txt:1 — a finding whose path reads as a pattern"
 status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "a finding path carrying a glob still stops the run at the bound" 1 "$status"
@@ -1469,7 +1469,7 @@ new_fixture
 export STUB_MODE=blocked
 # A clean review, so the blocked session is not sent back for another and the
 # one record is the whole run.
-export STUB_VERDICT=PASS
+export STUB_ANSWER=PASS
 BEFORE="$(git -C "$REPO" rev-parse HEAD)"
 status="$(run_loop --logs "$ROOT/logs")"
 check "recording the range leaves the run's exit code alone" 0 "$status"
@@ -1498,9 +1498,9 @@ drop_fixture
 new_fixture
 export STUB_MODE=runs
 export STUB_RUNS=3
-export STUB_VERDICT_FIRST="FAIL
+export STUB_ANSWER_FIRST="FAIL
 - file.txt:1 — a finding the next session is handed"
-export STUB_VERDICT="PASS"
+export STUB_ANSWER="PASS"
 mkdir -p "$ROOT/logs"
 status="$(run_loop --logs "$ROOT/logs")"
 check "a run that hands findings on still exits 0" 0 "$status"
@@ -1515,7 +1515,7 @@ check "the second session records the findings it was handed" "\"$HANDED\"" \
 import json, sys
 print(json.dumps(json.load(open(sys.argv[1]))['findings_in']))
 " "$(find "$ROOT/logs" -name 'iter-*-2.json' | head -1)")"
-unset STUB_RUNS STUB_VERDICT_FIRST STUB_VERDICT
+unset STUB_RUNS STUB_ANSWER_FIRST STUB_ANSWER
 drop_fixture
 
 # --- a session that amends still gets its work counted ---

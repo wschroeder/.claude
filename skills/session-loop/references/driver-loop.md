@@ -116,8 +116,8 @@ is the operator's authorization for every commit it makes in that repository, an
 for amending — a commit the running session made, and the unfinished commit an
 earlier session left for it. The protocol says so outright, so a session that
 would otherwise wait for a person does not. The bound is what the commit means
-rather than which session made it: a commit that finished its piece of work is
-settled and gets built on, and one that only records where the work got to is a
+rather than which session made it: a commit that finished its piece of work
+stays as it is and gets built on, and one that only records where the work got to is a
 note the next session is free to rewrite. Nothing here needs the amend bounded
 for the driver's sake, because the driver compares tree hashes and a rewrite that
 changes no code cannot pass for progress.
@@ -193,7 +193,7 @@ paragraph explaining why no push was necessary. The first stops an unattended ru
 until a person answers. The second spends turns on a question nobody asked. So
 the protocol closes the topic rather than prohibiting the act — do not push, do
 not ask, do not go looking for a remote, and report nothing about it either way.
-Whether anything is pushed is settled outside the loop.
+The operator decides outside the loop whether anything is pushed.
 
 That paragraph is not decoration. Across two repositories, 19 of 48 loop
 sessions committed nothing at all, and three of them — 92 million context tokens
@@ -406,7 +406,7 @@ the moment the reviewer's findings are about a commit nobody will open again. So
 `DONE` now ends the run only when the reviewer is holding nothing; otherwise the
 work goes back for another session with the findings in front of it. Twice, at
 most: a session that keeps declaring victory against a reviewer that keeps
-disagreeing is a standoff, and an unbounded loop settles it by spending until the
+disagreeing is a standoff, and an unbounded loop ends it only by spending until the
 account runs out, so the third time the run stops and asks for a person.
 
 The same bound covers the case where nobody claims to be finished. Every finding
