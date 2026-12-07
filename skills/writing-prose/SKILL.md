@@ -33,6 +33,10 @@ This skill owns composition: what gets said, in what order, under what headings.
 6. As a rule, begin each paragraph with a topic sentence; end it in conformity with the beginning.
 7. Express a paragraph's relation to what precedes only where it "may need to be expressed", by "a mere word or phrase" in the topic sentence or by a sentence of transition.
 8. Vary paragraph openers: within a section, start only one paragraph with any given connecting word, and never start two paragraphs in a row with the same first word.
+9. Put old information before new: open each sentence with something the reader already knows, such as the new idea the sentence before ended on, and end it on what is new.
+10. State the problem before the instruction that solves it.
+11. Repeat a noun instead of pointing back to it from a later sentence with "that", "this", or "it".
+12. Open every bullet in a list the same way, such as with a short label and a colon, so a reader scanning the list finds each bullet's subject first.
 
 ## Text that leaves the team
 
