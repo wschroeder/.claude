@@ -49,6 +49,7 @@ COMMA_CANDIDATE = re.compile(r",\s+(?:for|and|nor|but|or|yet|so|because|since)\b
 # always a preposition, and "nor" because the verb comes before its subject.
 MISSING_COMMA = re.compile(r"(?<!,)\s(?:and|but|or|so|yet)\s+(?:a|an|the|this|that|these|those|each|every|its|his|her|their|our|my|your|i|you|he|she|it|we|they)\b", re.I)
 HOLD = re.compile(r"\b(?:hold|holds|holding|held)\b", re.I)
+KEEP = re.compile(r"\b(?:keeps|kept)\b", re.I)
 # Tropes: phrasings a reader spots as machine-written. A stakes tail waves at
 # unnamed consequences in place of naming the case.
 STAKES_TAIL = re.compile(r"\b(?:where|when|whenever|if)\b[^.;:]{0,40}?\b(?:(?:would|could|will|might)\s+cost|"
@@ -160,6 +161,7 @@ def measure(text):
         "punchlines": [s for s in sents if PUNCHLINE.search(s)],
         "so_negations": [s for s in sents if SO_NEGATION.search(s)],
         "hold_candidates": [s for s in sents if HOLD.search(s)],
+        "keep_candidates": [s for s in sents if KEEP.search(s)],
         "stakes_tails": [s for s in sents if STAKES_TAIL.search(s)],
         "personified_impressions": [s for s in sents if PERSONIFIED.search(s)],
         "hedged_comparisons": [s for s in sents if HEDGED_COMPARISON.search(s)],
@@ -227,6 +229,10 @@ def main():
     print("\nhold candidates (%d) -- write has or includes where the sense is"
           " contains:" % len(m["hold_candidates"]))
     for s in m["hold_candidates"]:
+        print("  " + s)
+    print("\nkeep candidates (%d) -- where the subject only finds or reads the"
+          " thing, write that, such as looks for:" % len(m["keep_candidates"]))
+    for s in m["keep_candidates"]:
         print("  " + s)
     tropes = (("stakes tails", "stakes_tails", "name the case, or cut the clause"),
               ("personified impressions", "personified_impressions", "say who believes what"),

@@ -118,6 +118,16 @@ def main():
                  "The holder pays."):
         assert vs.measure(text)["hold_candidates"] == [], text
 
+    # "keeps" where a person names what a thing does with it, such as saves or
+    # looks for
+    for text in ("Each assistant keeps a skill in its own place.",
+                 "The assistant kept the file in the folder."):
+        assert vs.measure(text)["keep_candidates"] == [text], text
+    for text in ("Keep each step short.",
+                 "Each assistant looks for skills in its own place.",
+                 "The goalkeeper waits."):
+        assert vs.measure(text)["keep_candidates"] == [], text
+
     # every comma before a coordinating conjunction or a trailing reason is
     # listed, because only a reader can tell whether a second subject follows
     for text in ("This column shows the number, or how many records it has.",
