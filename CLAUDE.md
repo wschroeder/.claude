@@ -134,7 +134,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 21. Do not end a title, a headline, or an opening sentence with a clause stating a negative count or an absence.
 22. Put the condition before the consequence, opening with "if" and following with "then", instead of an imperative that secretly means "if".
 23. Never make a negated noun such as "nothing" or "no source" the subject; make the missing thing the subject and say it is missing, or name whoever looked for it.
-24. Write "has", "have", or "includes" for what something contains, never "hold" or "holds".
+24. Write "has", "have", or "includes" for what something contains, and drop "hold" and "keeps" in every sense: make a person the subject instead.
 25. Address the reader as "you" and ask directly, without appealing to vague authorities such as "convention".
 26. Say what makes something urgent in concrete terms instead of labeling it "critical" or "strategic".
 27. Describe a behavior in plain words with its code reference instead of shorthand such as "fails gracefully".
@@ -143,6 +143,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 30. Answer the question asked, then take the next step of the plan I already agreed to, such as a handoff's next steps or the next phase of a skill, without asking for a go-ahead; stop and ask only for work outside that plan, or for a push, a publish, a remote write, or a paid call.
 31. Keep chat replies to a few sentences: the finding and what it means. Leave out the process and the supporting detail unless asked.
 32. Never use markdown tables in chat; use lists or a code block.
+33. Say that an example is one in a noun, such as "an example project", and leave out any sentence that steps out of the example to call it made up or written for this page.
 
 ## Global Skills Routing
 

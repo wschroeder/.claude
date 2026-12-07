@@ -56,8 +56,10 @@ Every tier runs this on its finished text.
 
 1. Save the text to a file in the scratchpad and run `python3 scripts/voice_stats.py <file>`.
 2. Mark each maxim candidate, silent tail, closing verb, punchline, and comma candidate keep or cut, and fix every one you cut.
-3. Rewrite every so negation, every hold candidate whose sense is "contains", and every keep candidate whose subject only finds or reads the thing yourself, as part of the revision, without listing them for the reader.
+3. Rewrite every so negation yourself, as part of the revision, without listing them for the reader.
 4. Rewrite every sentence the script lists as a trope in plain words, and never mark one keep:
+   - A hold or a keeps, such as "if a rule must hold" or "a project keeps the key": make a person the subject, or write has or includes.
+   - A frame break, such as "made up for this page": say it is an example in a noun, such as "an example project", or cut the sentence.
    - A stakes tail, such as "where a mistake would cost you" or "when it matters": name the case, or cut the clause.
    - A personified impression, such as "the answer reads as if someone checked it": say who believes what.
    - A hedged comparison, such as "helps less than it seems": say what the thing does and what it misses.

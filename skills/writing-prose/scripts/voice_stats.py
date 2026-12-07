@@ -48,8 +48,9 @@ COMMA_CANDIDATE = re.compile(r",\s+(?:for|and|nor|but|or|yet|so|because|since)\b
 # second clause, which needs the comma. "For" is left out because it is nearly
 # always a preposition, and "nor" because the verb comes before its subject.
 MISSING_COMMA = re.compile(r"(?<!,)\s(?:and|but|or|so|yet)\s+(?:a|an|the|this|that|these|those|each|every|its|his|her|their|our|my|your|i|you|he|she|it|we|they)\b", re.I)
-HOLD = re.compile(r"\b(?:hold|holds|holding|held)\b", re.I)
-KEEP = re.compile(r"\b(?:keeps|kept)\b", re.I)
+HOLD_KEEP = re.compile(r"\b(?:hold|holds|holding|held|keeps|kept)\b", re.I)
+FRAME_BREAK = re.compile(r"\bthis\s+(?:page|lesson)\b|\bmade\s+up\b(?!\s+of\b|\s+\w+\s+mind)|\bfictional\b|"
+                         r"\bfor\s+illustration\b", re.I)
 # Tropes: phrasings a reader spots as machine-written. A stakes tail waves at
 # unnamed consequences in place of naming the case.
 STAKES_TAIL = re.compile(r"\b(?:where|when|whenever|if)\b[^.;:]{0,40}?\b(?:(?:would|could|will|might)\s+cost|"
@@ -160,8 +161,8 @@ def measure(text):
         "closing_verbs": [s for s in sents if CLOSING_VERB.search(s)],
         "punchlines": [s for s in sents if PUNCHLINE.search(s)],
         "so_negations": [s for s in sents if SO_NEGATION.search(s)],
-        "hold_candidates": [s for s in sents if HOLD.search(s)],
-        "keep_candidates": [s for s in sents if KEEP.search(s)],
+        "holds_and_keeps": [s for s in sents if HOLD_KEEP.search(s)],
+        "frame_breaks": [s for s in sents if FRAME_BREAK.search(s)],
         "stakes_tails": [s for s in sents if STAKES_TAIL.search(s)],
         "personified_impressions": [s for s in sents if PERSONIFIED.search(s)],
         "hedged_comparisons": [s for s in sents if HEDGED_COMPARISON.search(s)],
@@ -226,15 +227,11 @@ def main():
           " happens:" % len(m["so_negations"]))
     for s in m["so_negations"]:
         print("  " + s)
-    print("\nhold candidates (%d) -- write has or includes where the sense is"
-          " contains:" % len(m["hold_candidates"]))
-    for s in m["hold_candidates"]:
-        print("  " + s)
-    print("\nkeep candidates (%d) -- where the subject only finds or reads the"
-          " thing, write that, such as looks for:" % len(m["keep_candidates"]))
-    for s in m["keep_candidates"]:
-        print("  " + s)
-    tropes = (("stakes tails", "stakes_tails", "name the case, or cut the clause"),
+    tropes = (("holds and keeps", "holds_and_keeps",
+               "make a person the subject, or write has or includes"),
+              ("frame breaks", "frame_breaks",
+               "say it is an example in a noun, such as \"an example project\", or cut the sentence"),
+              ("stakes tails", "stakes_tails", "name the case, or cut the clause"),
               ("personified impressions", "personified_impressions", "say who believes what"),
               ("hedged comparisons", "hedged_comparisons", "say what it does and what it misses"),
               ("instead pivots", "instead_pivots", "state the thing directly"),

@@ -105,28 +105,34 @@ def main():
                  "It ran, so we shipped; nothing broke."):
         assert vs.measure(text)["so_negations"] == [], text
 
-    # "hold" where a person writes "has" or "includes"; only a reader can tell
-    # the sense, so every form is listed
+    # "hold" and "keeps" make a thing the actor; a person writes has or
+    # includes, or names who does what
     for text in ("The table holds every total.",
                  "Each tool held one secret.",
                  "A folder holding the logs.",
-                 "The queues hold two items."):
-        assert vs.measure(text)["hold_candidates"] == [text], text
+                 "If a rule must hold in every chat, run a program.",
+                 "A project keeps the key in a file.",
+                 "The assistant kept the file in the folder."):
+        assert vs.measure(text)["holds_and_keeps"] == [text], text
     for text in ("The table has every total.",
                  "The household pays.",
                  "A threshold applies.",
-                 "The holder pays."):
-        assert vs.measure(text)["hold_candidates"] == [], text
-
-    # "keeps" where a person names what a thing does with it, such as saves or
-    # looks for
-    for text in ("Each assistant keeps a skill in its own place.",
-                 "The assistant kept the file in the folder."):
-        assert vs.measure(text)["keep_candidates"] == [text], text
-    for text in ("Keep each step short.",
-                 "Each assistant looks for skills in its own place.",
+                 "The holder pays.",
+                 "Keep each step short.",
                  "The goalkeeper waits."):
-        assert vs.measure(text)["keep_candidates"] == [], text
+        assert vs.measure(text)["holds_and_keeps"] == [], text
+
+    # a sentence that steps out of an example to say it is one
+    for text in ("The service and its key are made up for this page.",
+                 "This lesson uses a fictional shop.",
+                 "The numbers are for illustration.",
+                 "The key is made up."):
+        assert vs.measure(text)["frame_breaks"] == [text], text
+    for text in ("An example project reads its key from a file.",
+                 "She made up her mind.",
+                 "The team is made up of five people.",
+                 "The page loads."):
+        assert vs.measure(text)["frame_breaks"] == [], text
 
     # every comma before a coordinating conjunction or a trailing reason is
     # listed, because only a reader can tell whether a second subject follows
@@ -272,6 +278,7 @@ def main():
     with os.fdopen(fd2, "w") as fh:
         fh.write("It shows the number, or how many records it has. It stopped but it left a note. "
                  "The cache expired, so nothing is reused. A row holds the total. "
+                 "The key is made up for this page. "
                  "Check it where a mistake would cost you.")
     try:
         proc = subprocess.run([sys.executable, os.path.join(HERE, "voice_stats.py"), listed],
@@ -282,7 +289,8 @@ def main():
         assert "  It stopped but it left a note." in proc.stdout, proc
         listing = lambda header: proc.stdout.split(header)[1].split("\n\n")[0]
         assert "\n  The cache expired, so nothing is reused." in listing("so negations (1)"), proc
-        assert "\n  A row holds the total." in listing("hold candidates (1)"), proc
+        assert "\n  A row holds the total." in listing("holds and keeps (1)"), proc
+        assert "\n  The key is made up for this page." in listing("frame breaks (1)"), proc
         assert "\n  Check it where a mistake would cost you." in listing("stakes tails (1)"), proc
         for header in ("personified impressions (0)", "hedged comparisons (0)",
                        "instead pivots (0)", "stacked sentences (0)", "choppy runs (1)"):
