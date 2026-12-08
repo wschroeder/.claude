@@ -70,7 +70,7 @@ no error, so a fresh clone runs fine without either of them.
 - **`quick-review`** Reviews a change in nine named passes, each one having to
   say where it landed: proved, ruled out, or written down as a hunch it could
   not prove. Also holds the one definition of the bar a fix has to clear, and
-  the loop that runs until both reviews come back clean.
+  the loop that runs until a round makes no fix to runtime behavior.
 
 - **`security-review`** Looks for vulnerabilities in a change, scoped to the
   working tree, staged, a branch, the last commit, or a named ref.

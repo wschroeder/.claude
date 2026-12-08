@@ -63,6 +63,6 @@
 ## After a fix
 
 1. Record each stage's fingerprint in the notes file: `git diff <merge-base> -- <its files> | shasum`.
-2. In the next round, re-run every stage whose fingerprint changed, keep the result of every stage whose fingerprint matches, and always re-run the cross-group stage.
+2. In the next round, re-run every stage that has a file a runtime fix changed, as `quick-review` "Re-review and the fix loop" defines it, keep the result of every other stage, and always re-run the cross-group stage.
 3. Add the targeted re-checks from [review-fix-loop.md](review-fix-loop.md) to the stage that holds the fix.
 4. If the cross-group stage's trace of each changed function's callers (1.3) or each new state's readers (1.4) leads into a kept stage, re-run that stage too.
