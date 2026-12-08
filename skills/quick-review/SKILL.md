@@ -20,7 +20,7 @@ description: Fast single-agent code review in nine structured angle passes, each
 3. **State Mission** in one sentence. Leave security to `security-review`, except input validation (4.24, in [details/outside-formats.md](details/outside-formats.md)); `writing-code` says which diffs owe one.
 4. **Check the requirement.** Find the issue, card, or spec the diff serves and check the diff against each acceptance criterion, reading [details/00-requirement.md](details/00-requirement.md) now for the method.
 5. **Run the 9 passes.** Before Pass 1, read every file the **Conditional angles** table calls for. In each pass, walk every live named angle and resolve it to one of the three dispositions. Write each pass to the notes file as it finishes, per "Record each pass as it finishes".
-6. **Classify** each candidate through the gates in order: Screen, Yes-to-any, Destructive-recommendation, and Author-acknowledged deviation.
+6. **Classify** each candidate through the gates in order: Screen, Concurrency cost, Yes-to-any, Destructive-recommendation, and Author-acknowledged deviation.
 7. **Output** per the template, printed in the session after any Evidence block CLAUDE.md asks for, never folded into it.
 
 ### Record each pass as it finishes
@@ -173,6 +173,9 @@ description: Fast single-agent code review in nine structured angle passes, each
                                           have open → run the pair
                                           a suspected deadlock is run, never dropped
                                           as unmeasured
+                                          each pair's line names what the user sees
+                                          and what data ends wrong; the Concurrency
+                                          cost gate in Classify decides what is owed
                                           a decision ruling out one race (no two runs
                                           at once) covers only the writers it names;
                                           every other pair of lock-takers still gets
@@ -426,6 +429,13 @@ description: Fast single-agent code review in nine structured angle passes, each
 5. Does the developer need to act on or be aware of this for THIS change? → **Keep.**
 6. DESTRUCTIVE recommendation on user-authored data? → Apply Destructive gate (below) before keeping. Default action is DROP.
 
+### Concurrency cost (what a race actually costs)
+
+1. For each concurrency candidate, such as a deadlock, a lock wait, a lost update, or a race, write two things from the run that showed it: the error or result the user sees, and each row whose stored value ends wrong or lost.
+2. Keep it a Fix or a Flag when any data ends wrong or lost, when the user's input is lost with the error, when the user cannot retry, or when 2.5 in [details/concurrency.md](details/concurrency.md) classes it a Fix.
+3. Otherwise, when Postgres aborts one transaction, every row stays as the other writer left it, and the user can retry, write the candidate as a Note giving those two facts, even with nothing for the developer to do. Such a Note owes no fix and no further round.
+4. Count a lock wait that ends within the attempt limit 2.21 quotes as a retryable error, and one with no limit as 2.21's finding.
+
 ### Yes-to-any gate (recommendation bar for Fix/Flag)
 
 1. For each surviving candidate that would be Fix or Flag, ask whether applying the fix would improve ANY of:
@@ -455,7 +465,7 @@ description: Fast single-agent code review in nine structured angle passes, each
 1. Give each surviving candidate one of three:
    - **Fix:** a bug; include the fix.
    - **Flag:** needs human judgment. Run a suspected deadlock's pair (2.18) before classifying it, never leaving it "traced, not run".
-   - **Note:** something to know to ship safely that is neither a bug nor a judgment call; drop it if you cannot say what the developer should do, and make a Note about lost work or data a Fix or a Flag.
+   - **Note:** something to know to ship safely that is neither a bug nor a judgment call; drop it if you cannot say what the developer should do, except a Note the Concurrency cost gate writes, and make a Note about lost work or data a Fix or a Flag.
 2. If the operator accepts a Flag as it stands, then write their answer, quoted and dated, into the project's design document beside the requirement it narrows, in the same turn, per [details/00-requirement.md](details/00-requirement.md).
 
 ## Output
