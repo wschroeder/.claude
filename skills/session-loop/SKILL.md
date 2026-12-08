@@ -83,7 +83,7 @@ bash ~/.claude/skills/session-loop/scripts/run-loop.sh <repo>
 ```
 
 4. Pass `--handoff-at` only to move the 170,000 line.
-5. Move the between-iteration reviewer with `--eval-model`, or turn it off with `--no-eval`. It runs on `claude-opus-5-5` at medium effort over the diff each session committed, answers PASS or findings, puts its findings in front of the next session's handoff, and stops the run after three rounds running on the same file.
+5. Move the between-iteration reviewer with `--eval-model`, or turn it off with `--no-eval`. It runs on `claude-opus-5-5` at medium effort over the diff each session committed, skips a session whose diff changes only documents and comment lines, answers PASS or findings, puts its findings in front of the next session's handoff, and stops the run after three rounds running on the same file.
 6. If the sessions also commit in another repository, such as a library the project installs, pass `--also-watch <dir>` once for each such repository, so a changed tree there counts as progress and the reviewer reads that repository's diff too.
 
 ### 7. When it stops, report what happened

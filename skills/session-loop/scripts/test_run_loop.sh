@@ -158,6 +158,24 @@ case "${STUB_MODE:-commit}" in
     printf 'DONE\nnothing left to do\n' > HANDOFF.md
     git add -A && git commit -qm "stub: insists it is finished"
     ;;
+  prosefix)
+    # A unit of code, then a session that answers a finding by fixing only
+    # words: a comment in that code and a line in a document. With
+    # STUB_PROSE_ALSO_CODE set, the second session changes a line of code too.
+    n=$(( $(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
+    echo "$n" > "$STUB_COUNT_FILE"
+    if [ "$n" -eq 1 ]; then
+      printf 'x = 1\n// keep\n' > util.js
+      echo "Continue the work, again." > HANDOFF.md
+      git add -A && git commit -qm "stub: code"
+    else
+      printf 'x = 1\n// keep: the reviewer asked for this wording\n' > util.js
+      [ -n "${STUB_PROSE_ALSO_CODE:-}" ] && printf 'y = 2\n' >> util.js
+      echo "The rule, stated again." > notes.md
+      printf 'BLOCKED: the operator has to pick a colour.\nrest of handoff\n' > HANDOFF.md
+      git add -A && git commit -qm "stub: words"
+    fi
+    ;;
   nothing) : ;;
   handoffonly)
     # Writes a review finding into the handoff and commits nothing, every time.
@@ -1557,6 +1575,31 @@ check "before any session starts" no \
   "$([ -e "$ROOT/last-prompt.txt" ] && echo yes || echo no)"
 check "and says python3 is what is missing" yes \
   "$(grep -q 'python3 does not run' "$ROOT/out.txt" && echo yes || echo no)"
+drop_fixture
+
+# --- a session that changes only words is not reviewed again ---
+#
+# A reviewer finding about a comment or a document is fixed by changing words,
+# and reviewing that change sends the next session back for the next wording
+# nit, one whole session per round.
+new_fixture
+export STUB_MODE=prosefix
+export STUB_ANSWER=PASS
+status="$(run_loop)"
+check "a run whose last session changed only words ends cleanly" 0 "$status"
+check "only the session that changed code was reviewed" 1 "$(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0)"
+check "the run says it skipped the review of words" yes \
+  "$(grep -q 'changed only comments and documents' "$ROOT/out.txt" && echo yes || echo no)"
+drop_fixture
+
+# --- words alongside a line of code are still reviewed ---
+new_fixture
+export STUB_MODE=prosefix STUB_PROSE_ALSO_CODE=1
+export STUB_ANSWER=PASS
+status="$(run_loop)"
+check "a run whose last session changed words and code ends cleanly" 0 "$status"
+check "both sessions that changed code were reviewed" 2 "$(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0)"
+unset STUB_PROSE_ALSO_CODE
 drop_fixture
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"

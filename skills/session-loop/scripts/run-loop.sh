@@ -367,6 +367,28 @@ session-loop skill and do not run run-loop.sh.
 PROTOCOL
 }
 
+# Succeeds when every diff it is given changes only documents and comment
+# lines, taking pairs of a repository and a range. A comment shape it does not
+# know counts as code, so the reviewer still reads that diff.
+changes_only_prose() {
+  while [ "$#" -gt 1 ]; do
+    git -C "$1" diff -U0 --no-color --no-ext-diff "$2" -- . \
+      ':(exclude)*.md' ':(exclude)*.markdown' ':(exclude)*.rst' ':(exclude)*.adoc' \
+    | awk '
+        /^(\+\+\+|---) / { next }
+        /^[+-]/ {
+          line = substr($0, 2)
+          sub(/^[ \t]+/, "", line)
+          if (line == "") next
+          if (line ~ /^(\/\/|\/\*|\*\/|\* |\*$|# |#$|-- |--$|<!--|-->|\{\/\*)/) next
+          code = 1
+          exit
+        }
+        END { exit code }' || return 1
+    shift 2
+  done
+}
+
 # What the evaluator is asked. It gets no handoff and no protocol: it is not
 # continuing the work, it is reading one diff cold. Naming the shapes worth
 # reporting keeps it off style and off work the commit already says is
@@ -903,7 +925,15 @@ RECORD
   # iteration late, but loud.
   PENDING_FINDINGS=""
   FINDINGS_IN=""
-  if [ "$EVAL" -eq 1 ]; then
+  # A session that only fixed the wording a finding named needs no second
+  # read: reviewing words hands the next session the next wording finding.
+  PROSE_RANGES=("$REPO" "$HEAD_BEFORE..HEAD")
+  for ((m = 0; m < ${#MOVED[@]}; m += 2)); do
+    PROSE_RANGES+=("${MOVED[$m]}" "${MOVED[$((m + 1))]}..HEAD")
+  done
+  if [ "$EVAL" -eq 1 ] && changes_only_prose "${PROSE_RANGES[@]}"; then
+    printf '  the session changed only comments and documents, so the reviewer did not read it\n'
+  elif [ "$EVAL" -eq 1 ]; then
     # stdin is closed explicitly. Measured without it: "no stdin data received
     # in 3s, proceeding without it" on every iteration — three seconds of stall
     # each time, and a hang rather than a stall if the driver's own stdin is a
