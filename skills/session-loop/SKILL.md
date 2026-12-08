@@ -102,7 +102,7 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py <repo> --since <
 6. If it stopped on `BLOCKED:` or on one of the driver's own rules, such as sessions that commit nothing or the same finding three times, read the first line of `HANDOFF.md` against step 4, pick the next step yourself, and hand off through `clear-task` without asking. Put only a demo approval or a question about the product to the operator, and offer to resume.
 7. Read the handoff's "Open questions for you". Decide each question that is yours, and carry each one that is the operator's into the ask, the demo ask included.
 8. If that question asks for a demo, load `demo-task` and enter it at Section 3, not Section 4. Start the demo server first with the command the demo file's steps name.
-9. If the worker's walk record names the commit at HEAD, open its captures with Read and check each after-capture against its step; walk every step yourself, capturing as you go, only when HEAD has moved since that walk. Do either before Section 4 composes the ask.
+9. If the worker's walk record names the commit at HEAD, open its captures with Read and check each after-capture against its step; walk every step yourself, capturing as you go, only when HEAD has moved since that walk. Then apply demo-task Section 3's newcomer rule to every capture, and fix what fails through `tdd-cycle` and walk again. Do all of this before Section 4 composes the ask.
 10. After a walk, reset the demo's data, start the server again, and leave it running for the operator, as demo-task Section 3 says.
 11. Open the ask with the phase line, directly above the question, or close the report with it where nothing needs deciding: the three phases in order, with the one the loop stopped in capitalized.
 
