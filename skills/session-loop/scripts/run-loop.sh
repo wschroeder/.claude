@@ -410,7 +410,8 @@ fetches, deploys, or reaches the network. Leave the repository exactly as you
 found it: no commits, no edits, no files added or removed. To try a change,
 such as a mutation that shows whether a test catches a bug, copy the working
 tree into a temporary directory and change the copy. Put scratch files in a
-temporary directory.
+temporary directory. If .claude/skills/project-mutation-testing/SKILL.md exists
+in this repository, read it before you try any mutation, and follow it.
 EVALPROMPT
   if [ "$#" -gt 0 ]; then
     printf '\nThe same session also committed in these repositories. Read each diff\n'

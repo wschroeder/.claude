@@ -2,7 +2,9 @@
 
 ```
 Assertion strength /   Never cite a mutation an earlier session says it ran.
-test coverage          OUTSIDE THE WHOLE-BRANCH REVIEW BEFORE A PULL REQUEST,
+test coverage          If `project-mutation-testing` appears in the available
+                       skills, load it now and follow it where it differs.
+                       OUTSIDE THE WHOLE-BRANCH REVIEW BEFORE A PULL REQUEST,
                        such as the review after each card: run no mutations.
                        For each clause of each acceptance criterion, quote the
                        clause and the assertion that pins its value. A clause
