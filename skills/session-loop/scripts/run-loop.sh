@@ -430,6 +430,11 @@ Report only what you can point at a file and line for:
 - a value that nothing checked reaches a shell, a query, or a file path
 - a test whose assertion is weaker than the behaviour its name claims
 
+If a finding is a race or a deadlock between two writers, run the pair and
+report two things: the error the user sees, and each row that ends wrong or
+lost. If the database aborts one transaction, every row stays as the other
+writer left it, and the user can retry, it is not a finding.
+
 For each finding, name what executes that code and when it last ran — the
 caller, the recipe, the test, the request path. If you cannot find anything
 that reaches it, say so on that finding's line. You are not judging whether the
