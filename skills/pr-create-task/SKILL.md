@@ -127,11 +127,13 @@ git diff origin/<base>...HEAD -- <each operational path>
 gh pr list --state all --limit 20 --json title -q '.[].title'
 ```
 
-2. Match what those titles do: a `type(scope):` prefix if they carry one, a plain sentence if they do not, and their capitalization and length either way.
-3. If the repository has no PRs to read, fall back to its commit subjects (`git log --format='%s' -20`), and say in one line which of the two you matched.
-4. If the work is for a particular Jira issue, put its key in the title, in parentheses at the end — `feat(evals): measure accuracy per carrier (ABC-106)` — unless the repository's titles already place keys another way, in which case match them; a link in the body is not enough, because the Jira integration looks for the key in the title, the branch, or the commits.
-5. Take the key from the branch name, the commits, or the conversation, and if none of them names one, leave the key out rather than guess.
-6. Describe what IS in the title, with no roadmap tag ("step 1 of…") unless a reviewer cannot make sense of the change without it; prefer one body sentence for staging ("reads still use the old path").
+2. Match what those titles do: a `type(scope):` prefix if they carry one, a plain sentence if they do not, and their capitalization either way.
+3. Write the title as the gist, under the subject rules in `git-commit`, "Commit Messages", whatever length the repository's titles run, and match a title the operator wrote ahead of the rest.
+4. Name the change specifically enough that a reader can tell this PR from the next one, and never with a verb as general as "clean up" or "improve" alone.
+5. If the repository has no PRs to read, fall back to its commit subjects (`git log --format='%s' -20`), and say in one line which of the two you matched.
+6. If the work is for a particular Jira issue, put its key in the title, in parentheses at the end — `feat(evals): measure accuracy per carrier (ABC-106)` — unless the repository's titles already place keys another way, in which case match them; a link in the body is not enough, because the Jira integration looks for the key in the title, the branch, or the commits.
+7. Take the key from the branch name, the commits, or the conversation, and if none of them names one, leave the key out rather than guess.
+8. Describe what IS in the title, with no roadmap tag ("step 1 of…") unless a reviewer cannot make sense of the change without it; prefer one body sentence for staging ("reads still use the old path").
 
 ## Push gate (STOP)
 
