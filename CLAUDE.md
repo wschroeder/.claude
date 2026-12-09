@@ -93,6 +93,10 @@ Other sessions run servers with the same command line as yours, often from a sib
 
 The same ban covers any list of PIDs built by matching names or command lines and handed to `kill`, whether through `$(…)` or `xargs`: `pgrep` output, `ps | grep`, and `lsof` on a port without `-sTCP:LISTEN`, which also returns every client connected to it. Such a list can hold far more than you meant. macOS's `pgrep` stops reading options at the first argument that isn't one, so `pgrep -f "<pattern>" -P 1` reads `-P` and `1` as two more patterns and matches every process whose command line contains a 1.
 
+## Rephrase a Command the Worktree Guard Refuses
+
+If the worktree guard refuses a git command, run it again with a literal absolute path in place of `~`, a variable, or a relative path, and split any chain, loop, or `cd` into separate calls. The refusal never puts the target out of reach.
+
 ## Look at the Shape Before You Pull a Secret
 
 When a command's output may hold a secret or customer data, and you do not know its JSON shape for certain, find the shape first with a probe that can print only structure: `jq type`, `jq keys`, `jq '.keys | map(keys)'`, or `jq -c 'paths | map(tostring) | join(".")'`. Write the filter that extracts a value only after the probe has shown you the path to it. The same holds for an `az --query` or any other JMESPath filter: a wrong guess there returns an empty string, and the next guess is usually a broader one. Never write a fallback branch that echoes its input, such as `if type == "array" then .[0].value else . end`, because the branch you did not expect prints everything. Store an extracted secret in a variable and check its length, never its value.
