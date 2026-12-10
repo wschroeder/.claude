@@ -305,6 +305,11 @@ def main():
                                path, "--band", "hedges=x:y"],
                               capture_output=True, text=True)
         assert "needs MIN:MAX" in (proc.stdout + proc.stderr), proc
+        proc = subprocess.run([sys.executable, os.path.join(HERE, "voice_stats.py"),
+                               path, "--json"],
+                              capture_output=True, text=True)
+        assert proc.returncode == 2, proc
+        assert "unrecognized arguments: --json" in proc.stderr, proc
     finally:
         os.unlink(path)
         os.unlink(listed)

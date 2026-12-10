@@ -5,7 +5,7 @@ Rates are per 100 sentences so a short deliverable and a long one compare.
 Bands are seeded from a measured comparison against the operator's own writing;
 override with --band name=min:max. Exits 1 when a band is missed.
 """
-import argparse, json, re, statistics, sys
+import argparse, re, statistics, sys
 
 BANDS = {           # name: (min, max) rate per 100 sentences, None = unbounded
     "inversions": (None, 2.0),
@@ -126,17 +126,6 @@ def sentences(text):
             for s in re.split(r"(?<=[.?!])\s+", piece) if s.strip()]
 
 
-def load(path, is_json):
-    if not is_json:
-        return open(path, encoding="utf-8").read()
-    data = json.load(open(path, encoding="utf-8"))
-    parts = []
-    for unit in data["units"]:
-        parts.append(unit.get("headline", ""))
-        parts += [p["text"] for p in unit.get("prose", [])]
-    return re.sub(r"\s+", " ", " ".join(parts))
-
-
 def measure(text):
     sents = sentences(text)
     n = len(sents) or 1
@@ -178,7 +167,6 @@ def measure(text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
-    ap.add_argument("--json", action="store_true", help="path is the outline extractor's JSON output")
     ap.add_argument("--band", action="append", default=[], metavar="NAME=MIN:MAX")
     args = ap.parse_args()
     bands = dict(BANDS)
@@ -193,7 +181,7 @@ def main():
         except ValueError:
             raise SystemExit("band %s needs MIN:MAX numbers, got %r" % (name, pair))
 
-    m = measure(load(args.path, args.json))
+    m = measure(open(args.path, encoding="utf-8").read())
     print("%d sentences, median %g words" % (m["sentences"], m["median_words"]))
     print("%-22s %8s  %s" % ("measure", "rate", "band"))
     failed = []
