@@ -56,6 +56,9 @@ mix test path/to/test.exs
 8. Treat code you own that reads data a boundary produced, such as a model's reply, an uploaded file, or a third-party payload, as a boundary, and probe a real sample of that data before you write the test.
 9. If fetching a fresh sample costs money, read one the app already stored from a fictional file, and if none exists, say so in the card note.
 10. Read [references/probing.md](references/probing.md) for detail and exemptions.
+11. **A review finding is one place.** If the change answers a review finding, reproduce the finding first, and treat the fix it suggests as a proposal.
+12. Name in one sentence the mechanism that makes the named line wrong, write a grep that matches that mechanism, and run it over every file the fix reaches.
+13. Fix every hit in the same commit, each with its own failing test, or rule it out in one line saying why it cannot go wrong, and list each hit with its outcome in the card note or the commit body.
 
 ### 1. Write the Test (Gray) and Run It (Red)
 
