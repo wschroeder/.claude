@@ -20,7 +20,7 @@ description: Builds a dashboard or a data report that argues a point the operato
 2. Load `dataviz` at Section 7 and run its procedure per chart; never restate a chart rule, and where the two overlap, `dataviz` wins on what a chart looks like while this template decides only where it sits and how much room it gets.
 3. Load `responsive-design` at Section 6 and follow it; never restate a unit or breakpoint rule.
 4. Take a brand from whichever skill your private routing names, at Section 6; if your routing names none, choose the scales yourself and say why.
-5. Follow `~/.claude/CLAUDE.md` "Evidence Format (HARD CONSTRAINTS)" and "Communication Style (HARD CONSTRAINT)" in every section's output, without restating them.
+5. Follow `~/.claude/CLAUDE.md` "Evidence Format" and "Communication Style" in every section's output, without restating them.
 6. Find the machinery at `scripts/` and the chart library at `assets/`, beside this file.
 7. Run all three test suites once before trusting any of them; the last two drive real Chrome, and `test_chartkit.py` takes about a minute:
 
@@ -316,7 +316,7 @@ DEMONSTRATED <n>   N/A <n>   hypothesis <n>   findings: <n>
 6. Report any wording change since Section 4 as prose in this message with the old and new strings, never as a file in the project.
 7. Send the built file with `SendUserFile` and also give its path.
 8. Get a fresh authorization for each write, overwrite, and commit, per `git-commit` "Safety".
-9. Do not publish unless the operator asks in their own words, per `~/.claude/CLAUDE.md` "Local Files by Default, No Publishing Without Asking (MANDATORY)".
+9. Do not publish unless the operator asks in their own words, per `~/.claude/CLAUDE.md` "Local Files by Default, No Publishing Without Asking".
 
 ---
 

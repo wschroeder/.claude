@@ -7,7 +7,7 @@ description: Composes prose a person reads for its argument — dumping every po
 
 This skill owns composition: what gets said, in what order, under what headings.
 
-1. Take every sentence rule from `~/.claude/CLAUDE.md` "Communication Style (HARD CONSTRAINT)", and never restate one here.
+1. Take every sentence rule from `~/.claude/CLAUDE.md` "Communication Style", and never restate one here.
 2. Leave code and the comments inside it to `writing-code`; this skill governs only how a comment's sentences read.
 3. Leave a brand, a page format, and a PDF to the print skill your private routing names, and reach that skill only when the ask names that kind of deliverable.
 

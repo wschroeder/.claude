@@ -1,4 +1,4 @@
-## Skills Gate (MANDATORY)
+## Skills Gate
 
 **Before any other tool call on a new request, check the routing tables.** Those are the Global Skills Routing table at the bottom of this file, plus the routing table in any project `CLAUDE.md` loaded for the current directory. If a row matches the request, your FIRST tool call MUST be the Skill tool loading that skill. If several rows match, load every one of their skills before any other tool, one Skill call each. A handoff, or any prompt that lists ordered steps, is matched one step at a time: before the first tool call, load the skills the first step needs, and load each later step's skills when you reach that step. No other tool — not Bash, not Read, not Grep, not Agent — fires before it. This is a hard precondition on every request, not advice.
 
@@ -6,7 +6,7 @@ If no row matches, proceed normally and say nothing about it. Most requests matc
 
 If a row matches but the skill will not load here, say so in one line and proceed without it. Do not substitute a nearby skill. Every row in the global table below resolves globally; a project table may name a skill that only its own repo carries.
 
-## Local Files by Default, No Publishing Without Asking (MANDATORY)
+## Local Files by Default, No Publishing Without Asking
 
 **Everything you produce goes in the local project, at a path that fits the repository.** A report, a deck, a diagram, a plan, a memo, a one-pager — write it to a file on this machine. If the repository has an obvious home for it (`docs/`, `design/`, an existing directory of similar documents), put it there and say where it went. If nothing fits, use the session scratchpad and say so. A local file is the default output for every deliverable, whatever its shape.
 
@@ -22,7 +22,7 @@ Asking for "slides", "a report", "a page", "a deck", or "a write-up" is a reques
 
 **Never raise, propose, or schedule a pull request, a push, or a PR update.** The work cycle runs spec, build, and demo, and the demo hands back to spec. I choose how and when to ship.
 
-## Evidence Format (HARD CONSTRAINTS)
+## Evidence Format
 
 These override conciseness defaults, skill workflows, and output format preferences, with one exception: a skill's required output block, such as `quick-review`'s, still prints in full after the Evidence block.
 
@@ -109,7 +109,7 @@ Once a value from one of my real environments is in the conversation, write it n
 
 When an API asks for a contact email, such as SEC EDGAR or Wikipedia in a User-Agent header, do not choose a real address yourself. That covers my address in your context and any address you find in the project, such as one in a git config or a service account's. Use `anon@example.com` unless the request has to reach a real person. If it does, or you are unsure, ask me which address to use before the first request. My own address is almost never the right one. A service account or a group address usually is.
 
-## Communication Style (HARD CONSTRAINT)
+## Communication Style
 
 Write for a smart, tired engineer who has not been following the work. Give them, in order, the situation, what you propose in concrete terms, and the choice you need from them, if any. These rules hold for every word you write: chat replies, commit messages, PR bodies, code comments, design documents, and skill files.
 
