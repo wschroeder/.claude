@@ -440,6 +440,10 @@ caller, the recipe, the test, the request path. If you cannot find anything
 that reaches it, say so on that finding's line. You are not judging whether the
 finding is worth fixing; you are handing over the fact that decides it.
 
+For each finding, also name in one sentence the mechanism that makes it wrong,
+grep the repository for that mechanism, and list on the finding's line every
+other file and line where it occurs, or "no other place" with the grep you ran.
+
 Do not report style, naming preferences, formatting, or work that the commit
 message itself says is unfinished on purpose.
 
@@ -1082,6 +1086,12 @@ Fix each one you act on the way you build any change: through tdd-cycle, so its
 reviews run before the commit. A fix that changes only what a screen shows skips
 the test, as tdd-cycle's \"A screen-only card skips the test\" says, and still
 gets the reviews.
+
+Each finding names one place, never the whole problem. Before you fix it, do
+what tdd-cycle's \"A review finding is one place\" says: reproduce it, name the
+mechanism, grep for every other place the mechanism occurs, and fix or rule out
+each hit in the same commit. A list of other places on the finding's line is the
+reviewer's guess; run your own grep.
 
 $(cat "$FINDINGS_FILE")
 
