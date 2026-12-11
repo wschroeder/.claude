@@ -27,16 +27,17 @@ This skill owns composition: what gets said, in what order, under what headings.
 
 1. Name anything a reader follows by something they can grep for or act on, such as a heading, a function, a quoted phrase, a file name, or a row's key.
 2. Never point a reader at a line number, a line range, a row number, or "the third item"; a line range is fine only in your own working notes.
-3. Cut every sentence and clause that does not serve the text's main point.
-4. Cut every sentence that repeats what the reader has just read or can see beside it, such as a figure shown in the panel above or what a tab already says.
-5. Make the paragraph the unit of composition: one paragraph to each topic. This rule and the next quote Strunk's *The Elements of Style* (1918).
-6. As a rule, begin each paragraph with a topic sentence; end it in conformity with the beginning.
-7. Express a paragraph's relation to what precedes only where it "may need to be expressed", by "a mere word or phrase" in the topic sentence or by a sentence of transition.
-8. Vary paragraph openers: within a section, start only one paragraph with any given connecting word, and never start two paragraphs in a row with the same first word.
-9. Put old information before new: open each sentence with something the reader already knows, such as the new idea the sentence before ended on, and end it on what is new.
-10. State the problem before the instruction that solves it.
-11. Repeat a noun instead of pointing back to it from a later sentence with "that", "this", or "it".
-12. Open every bullet in a list the same way, such as with a short label and a colon, so a reader scanning the list finds each bullet's subject first.
+3. Never cite a commit id in a document; name the commit by its repository and date, or link to the file or page it changed.
+4. Cut every sentence and clause that does not serve the text's main point.
+5. Cut every sentence that repeats what the reader has just read or can see beside it, such as a figure shown in the panel above or what a tab already says.
+6. Make the paragraph the unit of composition: one paragraph to each topic. This rule and the next quote Strunk's *The Elements of Style* (1918).
+7. As a rule, begin each paragraph with a topic sentence; end it in conformity with the beginning.
+8. Express a paragraph's relation to what precedes only where it "may need to be expressed", by "a mere word or phrase" in the topic sentence or by a sentence of transition.
+9. Vary paragraph openers: within a section, start only one paragraph with any given connecting word, and never start two paragraphs in a row with the same first word.
+10. Put old information before new: open each sentence with something the reader already knows, such as the new idea the sentence before ended on, and end it on what is new.
+11. State the problem before the instruction that solves it.
+12. Repeat a noun instead of pointing back to it from a later sentence with "that", "this", or "it".
+13. Open every bullet in a list the same way, such as with a short label and a colon, so a reader scanning the list finds each bullet's subject first.
 
 ## Text that leaves the team
 
