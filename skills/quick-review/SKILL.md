@@ -471,9 +471,11 @@ description: Fast single-agent code review in nine structured angle passes, each
 
 1. Give each surviving candidate one of three:
    - **Fix:** a bug; include the fix.
-   - **Flag:** needs human judgment. Run a suspected deadlock's pair (2.18) before classifying it, never leaving it "traced, not run".
+   - **Flag:** a question only the operator can answer. Run a suspected deadlock's pair (2.18) before classifying it, never leaving it "traced, not run".
    - **Note:** something to know to ship safely that is neither a bug nor a judgment call; drop it if you cannot say what the developer should do, except a Note the Concurrency cost gate writes, and make a Note about lost work or data a Fix or a Flag.
-2. If the operator accepts a Flag as it stands, then write their answer, quoted and dated, into the project's design document beside the requirement it narrows, in the same turn, per [details/00-requirement.md](details/00-requirement.md).
+2. Before you label a finding a Flag, search published sources for its answer in `spec-task` Section 3's search order, as `demo-task` Section 4 item 13 does. If a source answers it, make the finding a Fix or a Note that cites the source with its link, never a Flag.
+3. Name in each Flag every source rank you searched, and say that each found no guidance.
+4. If the operator accepts a Flag as it stands, then write their answer, quoted and dated, into the project's design document beside the requirement it narrows, in the same turn, per [details/00-requirement.md](details/00-requirement.md).
 
 ## Output
 
@@ -488,7 +490,7 @@ description: Fast single-agent code review in nine structured angle passes, each
 **Scope:** <N files, M lines, against <merge-base>>
 
 ## Fixes
-## Flags
+## Flags (each names the source ranks searched)
 ## Notes (action-required only)
 
 ## Demonstrations (the artifacts behind the clean bills)

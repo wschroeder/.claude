@@ -19,6 +19,7 @@
 ## Break a back-and-forth
 
 1. Before you fix a finding in a second or later round, check the earlier rounds' fix records for the same surface: the same lines, function, test, or sentence of a document.
-2. If an earlier round of this loop already changed that surface, do not change it again: record the finding as a Note for the demo, naming both rounds, and treat the surface as finished for this loop.
-3. If a round's only Fix and Flag items are wording-or-test fixes, apply them once and end the loop without another round.
-4. If a later round's finding has the same mechanism as an earlier round's at a different place, stop fixing places one at a time: fix the whole class as `tdd-cycle`'s "A review finding is one place" says.
+2. If an earlier round of this loop already changed that surface, search published sources for which version is right, in `spec-task` Section 3's search order, and treat the surface as finished for this loop once the step below is done.
+3. If a source decides it, make the surface match that source and cite the source with its link; if the search finds no guidance, record the finding as a Note for the demo, naming both rounds and each source rank searched.
+4. If a round's only Fix and Flag items are wording-or-test fixes, apply them once and end the loop without another round.
+5. If a later round's finding has the same mechanism as an earlier round's at a different place, stop fixing places one at a time: fix the whole class as `tdd-cycle`'s "A review finding is one place" says.
