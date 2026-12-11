@@ -59,6 +59,9 @@ mix test path/to/test.exs
 11. **A review finding is one place.** If the change answers a review finding, reproduce the finding first, and treat the fix it suggests as a proposal.
 12. Name in one sentence the mechanism that makes the named line wrong, write a grep that matches that mechanism, and run it over every file the fix reaches.
 13. Fix every hit in the same commit, each with its own failing test, or rule it out in one line saying why it cannot go wrong, and list each hit with its outcome in the card note or the commit body.
+14. Before you fix a finding, apply `quick-review`'s "Real-input gate"; if nobody produces the input, record the finding as a Note in the card note or the handoff and leave the code.
+15. If the finding is a document, comment, commit message, or test name that says something the code does not do, then list every behavior the reviewed range changed, read every document section, comment, and test name that describes each one, and fix all that are false in the same commit.
+16. Before you commit, do the same for the behaviors your own fix changes, because each fix's unswept statement is the next review's finding.
 
 ### 1. Write the Test (Gray) and Run It (Red)
 

@@ -440,6 +440,17 @@ caller, the recipe, the test, the request path. If you cannot find anything
 that reaches it, say so on that finding's line. You are not judging whether the
 finding is worth fixing; you are handing over the fact that decides it.
 
+For each finding, also name who produces the input that triggers it when the
+product is used as intended, and the source that shows it: a shipped or common
+default, the documentation of the product or of the tool it reads, a bug report,
+or what an attacker gains. Leave out a finding whose input you built yourself to
+show the mechanism and nobody in that list produces.
+
+If a finding is a document, comment, commit message, or test name that says
+something the code does not do, list every other statement in the range's
+documents, comments, commit messages, and test names that the range's changes
+make false, not only the one you met first.
+
 For each finding, also name in one sentence the mechanism that makes it wrong,
 grep the repository for that mechanism, and list on the finding's line every
 other file and line where it occurs, or "no other place" with the grep you ran.
@@ -1081,6 +1092,9 @@ one-shot tool whose job is finished, a branch no caller takes, a guarantee the
 repository already makes — write the finding into the handoff with one line
 saying why you are leaving it, and carry on with the work. That is not DONE and
 it is not a blocked handoff.
+
+Apply quick-review's \"Real-input gate\" to each one: if nobody produces the
+input that triggers it, write it into the handoff as a Note and carry on.
 
 Fix each one you act on the way you build any change: through tdd-cycle, so its
 reviews run before the commit. A fix that changes only what a screen shows skips

@@ -140,6 +140,11 @@ The five checks:
 
    Never treat a probe that confirms (a) as establishing (b).
 
+   **(c) Real input — does anyone produce it?** Apply `quick-review`'s
+   "Real-input gate", reading that section now if `quick-review` is not
+   loaded. If the input arrives but only a reviewer's constructed case
+   produces it, the finding is **Rejected — no real input**.
+
 4. **Distinguish bot pushback from operator pushback.** Treat a bot's
    reply that re-asserts its original concern without new evidence as a
    hypothesis, re-evaluate with the three checks above, and do not
@@ -186,6 +191,10 @@ For each finding, output the disposition with its evidence:
 1. Give the thread URL, file:line, the finding, and the upstream constraint that prevents the triggering input from arriving, such as a prompt that pins the shape, an upstream validator that filters the field, a typespec or pattern-matched function head, or a schema-level NOT NULL or type constraint.
 2. Use this only where 3a passed and 3b failed.
 3. Cite the constraint in the reply so a future reader can verify it.
+
+### Rejected — no real input
+1. Give the thread URL, file:line, the finding, the constructed input, and who you checked for as a producer under the Real-input gate, with what you found.
+2. Use this only where 3a and 3b passed and 3c failed.
 
 ### Nitpick — worth taking
 1. Give the thread URL, file:line, and which axis of `quick-review`'s Yes-to-any gate the change improves.

@@ -76,7 +76,8 @@ Before writing or dispatching any change, one-line or large, grep for each of th
    behavior. Rename tests alongside assertion flips.
 4. **External references** — PR bodies, Trello cards, design docs, frontend
    queries, skill frontmatter that describe the old semantic. If the backend
-   contract shifted, edit these too.
+   contract shifted, edit these too. Read the design document's section on the
+   feature as well, because its prose describes behavior without naming the code.
 
 **Find out why the code is the way it is before you change it.**
 

@@ -20,7 +20,7 @@ description: Fast single-agent code review in nine structured angle passes, each
 3. **State Mission** in one sentence. Leave security to `security-review`, except input validation (4.24, in [details/outside-formats.md](details/outside-formats.md)); `writing-code` says which diffs owe one.
 4. **Check the requirement.** Find the issue, card, or spec the diff serves and check the diff against each acceptance criterion, reading [details/00-requirement.md](details/00-requirement.md) now for the method.
 5. **Run the 9 passes.** Before Pass 1, read every file the **Conditional angles** table calls for. In each pass, walk every live named angle and resolve it to one of the three dispositions. Write each pass to the notes file as it finishes, per "Record each pass as it finishes".
-6. **Classify** each candidate through the gates in order: Screen, Concurrency cost, Yes-to-any, Destructive-recommendation, and Author-acknowledged deviation.
+6. **Classify** each candidate through the gates in order: Screen, Concurrency cost, Real input, Yes-to-any, Destructive-recommendation, and Author-acknowledged deviation.
 7. **Output** per the template, printed in the session after any Evidence block CLAUDE.md asks for, never folded into it.
 
 ### Record each pass as it finishes
@@ -435,6 +435,13 @@ description: Fast single-agent code review in nine structured angle passes, each
 2. Keep it a Fix or a Flag when any data ends wrong or lost, when the user's input is lost with the error, when the user cannot retry, or when 2.5 in [details/concurrency.md](details/concurrency.md) classes it a Fix.
 3. Otherwise, when Postgres aborts one transaction, every row stays as the other writer left it, and the user can retry, write the candidate as a Note giving those two facts, even with nothing for the developer to do. Such a Note owes no fix and no further round.
 4. Count a lock wait that ends within the attempt limit 2.21 quotes as a retryable error, and one with no limit as 2.21's finding.
+
+### Real-input gate (who produces the input that triggers it)
+
+1. For each candidate whose failure needs a particular input, such as a configuration, a file, a request, or an order of events, name who produces that input when the product is used as intended: a user following the product's or the upstream project's documentation, a shipped or common default, an outside system the product reads, or an attacker who gains something from it.
+2. Cite the source for that producer, such as the default file, the documentation page, a bug report, or what the attacker gains; an input the reviewer built to show the mechanism is not a source.
+3. If nobody in step 1 produces the input, then write the candidate as a Note naming the constructed input, even where it breaks the code's own comment or document, and owe it no fix and no further round.
+4. Weigh a candidate whose input an attacker controls on the security axis below, and keep one whose input a requirement names.
 
 ### Yes-to-any gate (recommendation bar for Fix/Flag)
 
