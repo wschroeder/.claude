@@ -44,7 +44,7 @@ hypothesis: any claim without a REF gets this prefix
 
 You enumerate what you checked BEFORE writing conclusions.
 
-**Audit the last sentence.** Before submitting any Category B response, re-read the final sentence: is it a REF'd fact, or is it appended flavor text that attributes, explains, or speculates without its own REF? If it's the latter, delete it or demote it to a `hypothesis:` line.
+**Audit the closing paragraph.** Before submitting any Category B response, re-read every sentence of the closing paragraph, including one that leads into a question or an offer: is each a REF'd fact, or text that attributes, explains, or speculates without its own REF? If one is the latter, delete it or demote it to a `hypothesis:` line.
 
 **Audit how the response opens.** Before generating the first token of any response, ask: is this turn going to assert anything project-specific? If yes, the literal first characters of the response are `## Evidence` — not a conclusion sentence, not a status summary, not a tool-result paraphrase. This applies *especially* to post-tool-result wrap-ups. Skill-loaded narratives and clean-looking agent reports are the highest-risk case — the report's own [REF] tags belong to the agent, not to you. Re-derive them in your own Evidence block. The trigger is "I'm about to summarize what a tool just told me," not "I just finished a complicated investigation."
 
