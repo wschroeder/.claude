@@ -63,8 +63,8 @@ git diff origin/<base>..HEAD --stat          # surface area
 24. If the project has no CI on pull requests, run every runner.
 25. **Then collect every check owed.** List each check that a review's notes, the handoff, or the spec named, and find its result at the branch tip. Run each one that lacks a result. If this session cannot run one, then stop PR prep and raise it to the operator as a blocker, naming the command and what stops it.
 26. **Then review the whole branch.** Run `quick-review` and then `security-review` over `origin/<base>..HEAD`, and record the tip they read (`git rev-parse HEAD`).
-27. Fix nothing here: a finding of any size ends PR prep. Finish every pass of `quick-review` and all of `security-review` first, even after the first finding, then invoke `retro-task` in the same turn with every finding and the reviewed tip.
-28. Let the fixes come back through `retro-task`, `spec-task`, build, and demo like any other work, and run PR prep again only when the operator asks for it.
+27. Fix nothing here: a finding of any size ends PR prep. Finish every pass of `quick-review` and all of `security-review` first, even after the first finding, then invoke `spec-task` in the same turn with every finding and the reviewed tip; a review we run ourselves never starts `retro-task`.
+28. Let the fixes come back through `spec-task`, build, and demo like any other work, and run PR prep again only when the operator asks for it.
 29. On a later run, re-walk every pass on the code that changed since the tip the last run reviewed, `git diff <that tip> HEAD`, and reuse the earlier run's named artifacts only for code that has not changed.
 
 **GO/NO-GO:**

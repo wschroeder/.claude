@@ -166,7 +166,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 | Writing a spec or a design document, defining acceptance criteria, turning a design or discussion into requirements, deciding or sizing the next slice | `spec-task` |
 | Creating the cards or tickets for a slice that is already specced, verifying a bd batch | `backlog-task` |
 | Demoing a finished slice, showing what was built, taking feedback on it, closing out an iteration; sculpting or prototyping a new screen | `demo-task` |
-| After a pull request review or the whole-branch review before a pull request found something: the retro of that run, and what its transcripts show about why our own reviews let it through | `retro-task` |
+| After an outside pull request review found something: the retro of that run, and what its transcripts show about why our own reviews let it through | `retro-task` |
 | Finding gaps in a design doc set, design holes, "what's missing from this design" | `design-gap-task` |
 | Designing anything a person will see: a screen, a page, a layout, a visual style, a deck, a document's look; choosing style for an audience; giving an AI taste from ratings | `audience-taste` |
 | Creating, updating, merging, or retiring a skill; capturing a repeated workflow; what should change about a skill or a CLAUDE.md | `systematize` |
