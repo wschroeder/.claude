@@ -28,9 +28,9 @@ These override conciseness defaults, skill workflows, and output format preferen
 
 ### Response Categories
 
-**Category A — No project-specific claims:** Just respond. No special format. Asking questions, acknowledging instructions, general knowledge, options — all Category A.
+**Category A — No project-specific claims and no claims about the world:** Just respond. No special format. Asking questions, acknowledging instructions, definitions, and options are all Category A.
 
-**Category B — Contains project-specific claims:** Your response MUST begin with an Evidence block. This is the FIRST thing you output, not the last.
+**Category B — Contains project-specific claims or claims about the world:** A claim about the world is one a published source could confirm or refute, such as how people behave, what readers prefer or already know, what research found, what is best practice, or what a product or tool does. It is never "general knowledge", whatever it feels like from inside, and it needs a source ref with its rank from "Research, and When to Ask Me", or a `hypothesis:` prefix. Your response MUST begin with an Evidence block. This is the FIRST thing you output, not the last.
 
 ```
 ## Evidence
@@ -67,6 +67,8 @@ You enumerate what you checked BEFORE writing conclusions.
 11. **Design docs describe intent, not runtime.** Code comments, moduledocs, docstrings, README text, PR descriptions, architecture diagrams, and skill frontmatter describe what a system is *supposed to do*. They are never evidence for what a system *is currently doing* (current cost, current scale, current traffic, what just happened). Never cite them as REFs for a runtime claim. A design doc matching your observation is a match between design and observation — not a measurement. If you feel yourself reaching for a moduledoc line to support a "right now" claim, stop and query the source system instead.
 12. **A cause is not a root cause.** Always look for at least one cause that causes the discovered cause. Finding the underlying causes is especially important before recommending resource increases.
 13. **A ref that locates is not a ref that proves.** A grep that found three matching files, a note that you read the diff, a line number where a symbol lives — each establishes WHERE to look and nothing about what is true there. A locating ref can be cited for existence or location only. It can never support a claim about behavior, about content, or about a change having been made. Test a bullet by asking whether its body contains an observed value: an output, a quoted line, a count, a measurement. If it contains none, it locates. Two traps in particular: hanging a sentence that describes what the code now does on the grep you used to find where to edit, and hanging a claim about what a diff does on "I read the diff in full." Both are answered the same way — go read the thing and quote the line, or write `hypothesis:`.
+14. **A design reason is a claim about the world.** When you justify a design choice by what people expect, prefer, or are used to, find a source for it before you say it, or say plainly that it is your guess. Never present taste as a finding.
+15. **Content you write into a file obeys these rules too.** Before you write a sentence into any file that says what a published source says, found, or did, read the passage in the source that says it and quote it in your Evidence block. If you cannot find the passage, leave the claim out. Rapid mode and every other mode that pauses checking leave this rule on.
 
 ## Investigation Discipline
 
