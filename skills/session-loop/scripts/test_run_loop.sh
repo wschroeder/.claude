@@ -67,6 +67,7 @@ case " $* " in
     n=$(( $(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
     echo "$n" > "$STUB_EVAL_COUNT_FILE"
     if [ -n "${STUB_EVAL_LIMIT_FIRST:-}" ] && [ "$n" -eq 1 ]; then
+      case " $* " in *" stream-json "*) echo '{"type":"system","subtype":"init"}' ;; esac
       printf '{"type":"result","subtype":"success","is_error":true,"num_turns":16,"terminal_reason":"api_error","api_error_status":429,"result":"You\u0027ve hit your session limit \u00b7 resets %s (America/Chicago)"}\n' "$STUB_RESET_AT"
       exit 1
     fi
@@ -80,7 +81,24 @@ case " $* " in
     # @N@ becomes the review's number, so each review can name a different file
     # and the same-file bound never fires.
     V="${V//@N@/$n}"
-    python3 -c 'import json,sys;print(json.dumps({"is_error":False,"num_turns":3,"terminal_reason":"completed","total_cost_usd":0.28,"result":sys.argv[1]}))' "$V"
+    # A reviewer that started a background command gets a second turn when the
+    # command finishes, and each turn ends in its own result. The real CLI
+    # prints every one under stream-json and only the last under json, which
+    # STUB_EVAL_FOLLOWUP imitates.
+    python3 - "$V" "${STUB_EVAL_FOLLOWUP:-}" "$*" <<'EVALOUT'
+import json, sys
+answer, followup, argv = sys.argv[1:]
+results = [answer] + ([followup] if followup else [])
+events = [{"type": "result", "is_error": False, "num_turns": 3,
+           "terminal_reason": "completed", "total_cost_usd": 0.28,
+           "result_index": n, "result": text} for n, text in enumerate(results)]
+if " stream-json " in " %s " % argv:
+    print(json.dumps({"type": "system", "subtype": "init"}))
+    for event in events:
+        print(json.dumps(event))
+else:
+    print(json.dumps(events[-1]))
+EVALOUT
     exit 0 ;;
 esac
 
@@ -1590,6 +1608,27 @@ check "a run whose last session changed only words ends cleanly" 0 "$status"
 check "only the session that changed code was reviewed" 1 "$(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0)"
 check "the run says it skipped the review of words" yes \
   "$(grep -q 'changed only comments and documents' "$ROOT/out.txt" && echo yes || echo no)"
+drop_fixture
+
+# --- a reviewer's answer survives a second turn after it ---
+#
+# A reviewer that left a command running in the background is woken when it
+# finishes and answers again, in a sentence about the command. The findings are
+# in the first answer, and the next session has to be handed them.
+new_fixture
+export STUB_MODE=runs
+export STUB_RUNS=2
+export STUB_ANSWER="FAIL
+- file.txt:1 — the widget count is off by one"
+export STUB_EVAL_FOLLOWUP="The background grep was stopped. The review still stands as FAIL with one finding."
+mkdir -p "$ROOT/logs"
+status="$(run_loop --logs "$ROOT/logs")"
+unset STUB_EVAL_FOLLOWUP
+check "a reviewer woken for a second turn still lets the run end cleanly" 0 "$status"
+grep -q "the widget count is off by one" "$ROOT/logs"/findings-*.md 2>/dev/null
+check "the findings file keeps the finding from before the second turn" 0 $?
+case "$(tr '\n' ' ' < "$STUB_PROMPT_FILE")" in *"the widget count is off by one"*) ok=0 ;; *) ok=1 ;; esac
+check "the next session is handed the finding from before the second turn" 0 "$ok"
 drop_fixture
 
 # --- words alongside a line of code are still reviewed ---

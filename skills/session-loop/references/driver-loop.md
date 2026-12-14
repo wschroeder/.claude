@@ -386,6 +386,13 @@ to the builder's model on 2026-09-26 because it is the one reader in the loop
 that did not write the code. `--eval-model` moves it and `--no-eval` turns it
 off; the effort is fixed at medium.
 
+The reviewer runs under `--output-format stream-json --verbose`, which prints a
+result for every turn, because a background command it started wakes it for
+another turn when the command finishes, and `json` prints only that last turn.
+The driver takes the answer from the last result that has a `PASS` or `FAIL`
+line, keeps the stream as `eval-*.jsonl`, and writes the last result alone to
+`eval-*.json`.
+
 It answers `PASS` alone, or `FAIL` and one line per finding, each line naming
 what executes the code it is about and when that last ran. It is not asked
 whether a finding is worth fixing — it has the diff and nothing else, so it

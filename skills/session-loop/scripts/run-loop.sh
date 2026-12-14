@@ -961,19 +961,39 @@ RECORD
     # pipe that nobody closes.
     WAITED=0
     while :; do
-      EVAL_LOG="$LOGS/eval-$(date -u +%Y%m%dT%H%M%S)-$i.json"
+      EVAL_STAMP="$(date -u +%Y%m%dT%H%M%S)"
+      EVAL_LOG="$LOGS/eval-$EVAL_STAMP-$i.json"
+      EVAL_STREAM="$LOGS/eval-$EVAL_STAMP-$i.jsonl"
       EVAL_STATUS=0
+      # stream-json prints a result for every turn. A background command the
+      # reviewer started wakes it for another turn, and json would print only
+      # that last turn, not the one with the findings.
       (
         cd "$REPO" && ENABLE_CLAUDEAI_MCP_SERVERS=false claude \
           -p "$(eval_prompt "$HEAD_BEFORE..HEAD" ${MOVED[@]+"${MOVED[@]}"})" \
-          --output-format json \
+          --output-format stream-json \
+          --verbose \
           --permission-mode dontAsk \
           --allowed-tools Bash Read Grep Glob \
           --disallowed-tools Edit Write NotebookEdit Artifact \
           --model "$EVAL_MODEL" \
           --effort "$EVAL_EFFORT" \
           < /dev/null
-      ) > "$EVAL_LOG" || EVAL_STATUS=$?
+      ) > "$EVAL_STREAM" || EVAL_STATUS=$?
+      python3 - "$EVAL_STREAM" "$EVAL_LOG" <<'LASTRESULT'
+import json, sys
+
+last = {}
+for line in open(sys.argv[1]):
+    try:
+        event = json.loads(line)
+    except ValueError:
+        continue
+    if isinstance(event, dict) and event.get("type") == "result":
+        last = event
+with open(sys.argv[2], "w") as fh:
+    json.dump(last, fh)
+LASTRESULT
 
       # A limit the reviewer hit is one the next session would hit too, so the
       # wait happens here rather than at the start of a session run into a wall.
@@ -993,7 +1013,7 @@ RECORD
     # for the next one to reach.
     if [ "$EVAL_STATUS" -ne 0 ]; then
       printf '  the reviewer exited %s, so this iteration went unread. See %s\n' \
-        "$EVAL_STATUS" "$EVAL_LOG"
+        "$EVAL_STATUS" "$EVAL_STREAM"
     else
       FINDINGS_FILE="$LOGS/findings-$(date -u +%Y%m%dT%H%M%S)-$i.md"
       # The answer comes back on stdout and the findings go to a file python
@@ -1001,15 +1021,29 @@ RECORD
       # a redirect after a heredoc terminator, which is a shape that parses but
       # does not do what it reads like — measured: the file was written and the
       # findings never reached the next prompt.
-      ANSWER="$(python3 - "$EVAL_LOG" "$FINDINGS_FILE" <<'ANSWER'
+      ANSWER="$(python3 - "$EVAL_STREAM" "$FINDINGS_FILE" <<'ANSWER'
 import json, sys
 
+texts = []
 try:
-    with open(sys.argv[1]) as fh:
-        text = (json.load(fh).get("result") or "").strip()
-except Exception:
+    for line in open(sys.argv[1]):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            texts.append((event.get("result") or "").strip())
+except OSError:
+    pass
+if not texts:
     print("UNREADABLE")
     sys.exit(0)
+
+# A later turn only remarks on a background command, so the answer is the last
+# result that carries a PASS or FAIL line, and the last result when none does.
+def has_verdict(text):
+    return any(line.strip() in ("PASS", "FAIL") for line in text.split("\n"))
+text = next((t for t in reversed(texts) if has_verdict(t)), texts[-1])
 
 # The contract asks for PASS or FAIL alone on the first line, and a model that
 # writes one sentence of preamble first still answered — measured: a real run
@@ -1113,7 +1147,7 @@ $(cat "$FINDINGS_FILE")
 
 " ;;
         *)
-          printf '  could not read the answer from the reviewer. See %s\n' "$EVAL_LOG" ;;
+          printf '  could not read the answer from the reviewer. See %s\n' "$EVAL_STREAM" ;;
       esac
     fi
   fi
