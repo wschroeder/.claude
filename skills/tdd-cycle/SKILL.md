@@ -89,16 +89,17 @@ mix test path/to/test.exs
 16. **When the bug is something you saw on screen, test what it stopped the person doing**: perform that action in the test and assert the values the person reads afterward.
 17. Run a layout test, such as whether a control fits its cell, only while working the design toward what the operator has in mind, delete it once the operator has looked at the result, and do not count the action test as covering the layout.
 18. **A UI end-to-end test is temporary.** Use it while you build, keep it out of the feature's commit, and delete it once the operator has seen the result.
-19. **Aim for each test to finish in 100 ms or less**, and never sleep in a test: wait on the condition itself, or control the clock. Treat every time budget in this skill as a flag for speed work, and write the test that proves the behavior even when it runs over, because accuracy comes before security and security before performance.
-20. **If you read a CI run's duration and it took longer than 10 minutes, tell the operator**, with the run and its time, so they can plan a slice to speed it up.
-21. **Write no benchmark into the suite**: no performance, load, stress, speed, or memory test, unless the operator asks for one to stay. Put such a measurement in a script outside the suite, for a job that runs on a schedule and reports, and never let its result block a card.
-22. If the operator complains that tests run slowly or that something uses too much memory, then write a throwaway measurement, report what it printed, and delete it; never keep it as a regression test.
-23. **Fix every flaky test**, one that passes and fails on the same code, as soon as you see it: find its cause and fix that, in its own commit when this card did not cause it. Never re-run it until it passes, skip it, or quarantine it to get green.
-24. **Name the interface before the test file exists**: say which public function or module the assertion will be written against, and in one line what a test there catches that a test one level up would miss.
-25. Anchor the test against the probe output from step 0.
-26. Write a single, focused test for that functionality (Gray).
-27. Run the test and see it fail (Red) because the implementation doesn't exist yet.
-28. Verify the test is testing what you think it is; a test that passes too easily, or fails for the wrong reason, doesn't count.
+19. **Write a throwaway test whenever it helps**, such as pinning what poorly tested code does before you change it, or trying an idea in a one-off experiment. Keep it out of the commit and delete it once it has done its job; the rules here for the suite's tests and their time budgets do not bind it.
+20. **Aim for each test to finish in 100 ms or less**, and never sleep in a test: wait on the condition itself, or control the clock. Treat every time budget in this skill as a flag for speed work, and write the test that proves the behavior even when it runs over, because accuracy comes before security and security before performance.
+21. **If you read a CI run's duration and it took longer than 10 minutes, tell the operator**, with the run and its time, so they can plan a slice to speed it up.
+22. **Write no benchmark into the suite**: no performance, load, stress, speed, or memory test, unless the operator asks for one to stay. Put such a measurement in a script outside the suite, for a job that runs on a schedule and reports, and never let its result block a card.
+23. If the operator complains that tests run slowly or that something uses too much memory, then write a throwaway measurement, report what it printed, and delete it; never keep it as a regression test.
+24. **Fix every flaky test**, one that passes and fails on the same code, as soon as you see it: find its cause and fix that, in its own commit when this card did not cause it. Never re-run it until it passes, skip it, or quarantine it to get green.
+25. **Name the interface before the test file exists**: say which public function or module the assertion will be written against, and in one line what a test there catches that a test one level up would miss.
+26. Anchor the test against the probe output from step 0.
+27. Write a single, focused test for that functionality (Gray).
+28. Run the test and see it fail (Red) because the implementation doesn't exist yet.
+29. Verify the test is testing what you think it is; a test that passes too easily, or fails for the wrong reason, doesn't count.
 
 ### 2. Implement Minimum Code (Green)
 
