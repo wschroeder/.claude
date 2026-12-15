@@ -157,7 +157,7 @@ python3 ~/.claude/skills/writing-code/scripts/comment_share.py
 
 ## After the edit: the review sequence is owed
 
-Any code change, however small, owes this review sequence before the commit decision arises:
+Any code change, however small, owes this review sequence before the commit decision arises, except the prose-only and text-only diffs named under "Then":
 
 0. If the change reaches something a person sees, clicks, or plays, run it
    the way the project runs locally — a dev server, a scene in the game
@@ -184,7 +184,9 @@ Then:
 2. Present the findings to the user. Commit, and amend an unpushed commit, under `git-commit`'s standing permission, and wait for the user's words before any push.
 3. Handle the findings by `quick-review`'s "Re-review and the fix loop".
 4. **Prose-only diffs are exempt.** If no hunk anywhere in the diff is an executable change, only prose files (`*.md`, `*.txt`, `*.rst`) or comment-only hunks, skip the sequence; otherwise the whole diff is in scope.
-5. Before the diff is written, back every boundary claim it will encode with a probe REF from this session, under "Probe before you build" above.
+5. **A text-only diff gets only the parity check.** If every hunk changes only fixed text a person reads, such as a label, help text, or a message, and no hunk changes logic, a placeholder in a format string, a translation key, a regex, a query, or a name that code, styles, or tests select by, then run `quick-review`'s requirement check and its angle 9.9 (Whole-repo copies) in place of the full review, and skip `security-review`. Still do step 0 when a person sees the text.
+6. Name each hunk of a text-only diff in one line with why it is text only; if any hunk is not, the whole diff gets the full sequence.
+7. Before the diff is written, back every boundary claim it will encode with a probe REF from this session, under "Probe before you build" above.
 
 ## What this skill does not cover
 
