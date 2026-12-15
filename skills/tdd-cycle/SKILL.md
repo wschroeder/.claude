@@ -89,15 +89,16 @@ mix test path/to/test.exs
 16. **When the bug is something you saw on screen, test what it stopped the person doing**: perform that action in the test and assert the values the person reads afterward.
 17. Run a layout test, such as whether a control fits its cell, only while working the design toward what the operator has in mind, delete it once the operator has looked at the result, and do not count the action test as covering the layout.
 18. **A UI end-to-end test is temporary.** Use it while you build, keep it out of the feature's commit, and delete it once the operator has seen the result.
-19. **Keep every test fast**, and never sleep in a test: wait on the condition itself, or control the clock.
-20. **Write no benchmark into the suite**: no performance, load, stress, speed, or memory test, unless the operator asks for one to stay. Put such a measurement in a script outside the suite, for a job that runs on a schedule and reports, and never let its result block a card.
-21. If the operator complains that tests run slowly or that something uses too much memory, then write a throwaway measurement, report what it printed, and delete it; never keep it as a regression test.
-22. **Fix every flaky test**, one that passes and fails on the same code, as soon as you see it: find its cause and fix that, in its own commit when this card did not cause it. Never re-run it until it passes, skip it, or quarantine it to get green.
-23. **Name the interface before the test file exists**: say which public function or module the assertion will be written against, and in one line what a test there catches that a test one level up would miss.
-24. Anchor the test against the probe output from step 0.
-25. Write a single, focused test for that functionality (Gray).
-26. Run the test and see it fail (Red) because the implementation doesn't exist yet.
-27. Verify the test is testing what you think it is; a test that passes too easily, or fails for the wrong reason, doesn't count.
+19. **Aim for each test to finish in 100 ms or less**, and never sleep in a test: wait on the condition itself, or control the clock. Treat every time budget in this skill as a flag for speed work, and write the test that proves the behavior even when it runs over, because accuracy comes before security and security before performance.
+20. **If you read a CI run's duration and it took longer than 10 minutes, tell the operator**, with the run and its time, so they can plan a slice to speed it up.
+21. **Write no benchmark into the suite**: no performance, load, stress, speed, or memory test, unless the operator asks for one to stay. Put such a measurement in a script outside the suite, for a job that runs on a schedule and reports, and never let its result block a card.
+22. If the operator complains that tests run slowly or that something uses too much memory, then write a throwaway measurement, report what it printed, and delete it; never keep it as a regression test.
+23. **Fix every flaky test**, one that passes and fails on the same code, as soon as you see it: find its cause and fix that, in its own commit when this card did not cause it. Never re-run it until it passes, skip it, or quarantine it to get green.
+24. **Name the interface before the test file exists**: say which public function or module the assertion will be written against, and in one line what a test there catches that a test one level up would miss.
+25. Anchor the test against the probe output from step 0.
+26. Write a single, focused test for that functionality (Gray).
+27. Run the test and see it fail (Red) because the implementation doesn't exist yet.
+28. Verify the test is testing what you think it is; a test that passes too easily, or fails for the wrong reason, doesn't count.
 
 ### 2. Implement Minimum Code (Green)
 
@@ -129,7 +130,9 @@ mix test path/to/test.exs
    - **8 or more.** Stop. Either name the extension point and lift, or write one line in the commit body saying why the lockstep edit is right this time.
 10. Exempt a fix; the count governs a change that *adds* a case, a feature, or a variant.
 11. Print the count when you report the change, the same way the test result gets printed.
-12. **(d) Re-run tests** to ensure nothing broke.
+12. **(d) Re-run tests**: after each new test passes, run the related set, the tests that cover the code this change touches, under `time` or the runner's own timer, and leave the full suite for the end of the slice.
+13. If the related set takes longer than 45 seconds, note its time, and write the note into the handoff if the session ends before the next run.
+14. If the next run of the related set also takes longer than 45 seconds, tell the operator so they can plan a slice to speed it up, and keep adding tests meanwhile; if it is under, drop the note.
 
 ### 4. Self-Review (mandatory before declaring done)
 
@@ -195,9 +198,12 @@ $ bd note <id> "Board.can_move_down checks is_free(col, row+1) for every cell.
 
 1. Run `bd ready` and `bd list --label slice:S<n> --status open`.
 2. If there is no `.beads` and the tasks live in the handoff, read its task list instead; every task done is the same empty lane.
-3. When the slice's lane comes back empty, **the slice is built and this loop is over — hand to `demo-task`.**
-4. Say in one line that the slice is built, then **invoke `demo-task` in that same turn**, without ending the turn first.
-5. Do not specify the next slice, and do not summarize the slice in place of the demo.
+3. When the slice's lane comes back empty, run the full suite under `time` or the runner's own timer, on a warm run, compile and setup included.
+4. If the full suite takes longer than 2.5 minutes, note its time, and write the note into the handoff so the next slice's run can read it.
+5. If the next run of the full suite also takes longer than 2.5 minutes, tell the operator so they can plan a slice to speed it up, and keep adding tests meanwhile; if it is under, drop the note.
+6. Then **the slice is built and this loop is over — hand to `demo-task`.**
+7. Say in one line that the slice is built, then **invoke `demo-task` in that same turn**, without ending the turn first.
+8. Do not specify the next slice, and do not summarize the slice in place of the demo.
 
 ### 5. Repeat
 
