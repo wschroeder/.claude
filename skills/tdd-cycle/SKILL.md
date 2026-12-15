@@ -38,6 +38,12 @@ mix test path/to/test.exs
 6. Make one exception: for a fault the current slice made that its own demo found, `demo-task` sends it back here with no card, so name the demo finding in place of the card and build the fix.
 7. If there is no `.beads` directory, say so in one line and carry on.
 
+### Make the minimal change
+
+1. Make the minimal change the card needs, in the places its criteria name, and modify as few lines as possible while meeting every criterion.
+2. Add error handling, guards, documentation, type annotations, refactoring, or a new setting only where the card or this skill's own steps call for one.
+3. If you notice work outside the card worth doing, write it in the card note or the handoff and leave the code as it is.
+
 ### A screen-only card skips the test
 
 1. Treat a card as screen-only when its change alters only what a screen shows: markup, styles, wording, or images.

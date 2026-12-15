@@ -120,7 +120,11 @@ Story: As a <person who uses the product>, I can <what they can do>.
 17. Before posting, set each answer the operator gave during the spec, as quoted in cards and design documents, beside the captures, and say whether a capture shows the build matching it.
 18. Read every capture, before and after each step, as a newcomer would, even when it matches its "check after" text. If one shows something the operator turned down, or something a newcomer could not make sense of, fix it through `tdd-cycle` and walk again before posting, whether or not the spec covers it. Put a problem in the post only when its fix needs a choice the operator has not made; a problem you can fix never reaches the post.
 19. Read every figure on every capture against the others on the same screen, such as a count against a heading's total, and say whether those that should agree do. Fix a mismatch before posting, whether or not the slice caused it, unless the fix needs a choice the operator has not made; then state it in the post as a walk finding.
-20. Before driving anything, read [references/driving-rules.md](references/driving-rules.md).
+20. List every setting, flag, environment variable, required step, and prompt that the slice's diff adds for a person to deal with, and for each one write one line:
+    - If the design document records it as a setting `spec-task` made because the research found no clear winner, keep it and name the finding that would let it go.
+    - Otherwise, if a default could decide it, or it exposes how the code works inside, remove it through `tdd-cycle` and walk again before posting.
+    - If removing it needs a choice the operator has not made, name it in the post as one of the things worth looking at.
+21. Before driving anything, read [references/driving-rules.md](references/driving-rules.md).
 
 ## 4. Stop — show the operator and take the feedback
 
