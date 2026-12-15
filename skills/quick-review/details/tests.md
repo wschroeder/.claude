@@ -23,6 +23,7 @@
 - 7.20 `as any` / `as unknown as X` in test mocks
 - 7.21 Test URL / response-shape assertions with weak regex
 - 7.22 A fixed bug's test belongs to the feature, and asserts the symptom
+- 7.24 A benchmark or a flaky test in the suite
 
 1. Walk each angle below in the pass its number names, give it a disposition, and print its line in the Checklist under that pass.
 2. Delete a test of screen markup that the diff breaks; do not update its expectation.
@@ -140,3 +141,7 @@ Pass 7:
 1. Put the assertion for a fixed bug into the feature test that missed it, never into a new test named after the bug.
 2. Assert the symptom a person saw, such as the flag, the status, or the value the page shows, and never only a figure that implies it.
 
+### 7.24 A benchmark or a flaky test in the suite
+
+1. Make a Fix of every test the diff adds or edits that asserts a duration, a memory size, a throughput, or a load, unless the operator asked for it to stay; the measurement moves to a script outside the suite, under `tdd-cycle`'s benchmark rule.
+2. Make a Fix of every test the diff adds that retries itself, re-runs on failure, or is marked flaky or quarantined; fix its cause instead.
