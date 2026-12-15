@@ -111,7 +111,7 @@ comment on column app.invoice_section_totals.kept_items_as_read_by is
 1. Carry live data forward: alter a table that holds data in place, or copy its rows into the new table in the same migration, and never drop and recreate it.
 2. Prove that a down file fully undoes its up file on a scratch database: apply every up file, then every down file in reverse with `psql -v ON_ERROR_STOP=1`, then every up file again, and diff a dump of the result against the live schema.
 3. If a down file deliberately keeps a table, then make the first migration's down file drop that table, so the earlier down files can still run.
-4. Run the real migration and the real rollback through the command the project deploys with before you call either done.
+4. Run the real migration and the real rollback through the command the project deploys with before you call either done. These checks run by hand, once; add no test of either to the suite.
 5. Name every delete or update in an up file, and the reason, in the migration's comment, and say that no down file brings the rows back.
 6. Before you tighten a constraint, count the rows that would violate it, and `raise exception` with that count.
 7. Add a trigger for `updated_at`, or it changes only where the app sets it.

@@ -75,31 +75,33 @@ mix test path/to/test.exs
 2. **Test what the audience sees, at the level of the feature, never a single module.**
 3. **Write no test for behavior someone checked by hand when automating the check costs too much**, such as repeated calls to a paid API or a change that only moves a setting; say in one line who ran the hand check and what it found, then move on.
 4. **Write no test for anything static**, such as a constant, a setting, configuration, markup, a list's members, or fixed text a person or a program reads, and no test that asserts only that a thing exists; `spec-task` proves a constant by reading it.
-5. **Give each behavior one test, at the lowest level that can observe it.** Before you write a test, find the one that already proves this behavior, and add your case there or write nothing.
-6. **Assert only what the test's title names**, and put an assertion about another step's output in that step's test.
-7. **Assert what a person reads or what the system stores, never the markup around it.** If a state shows only through styling, add a stable attribute to the markup (`data-state="done"`) and assert that.
-8. **If a behavior shows only in output text, assert the value that proves it**, such as a count, a name, or a state, and never the wording around that value.
-9. **Pin no output the code derives from another source**, such as a literal generated from a schema, a validator, or a table; test the conversion once, for every caller.
-10. **Work out every expected value without the code under test**: by hand, from a simpler model written in the test, or from a law the result must obey. Never call the module, or anything it exports, to produce the expected side of an assertion.
-11. **For code that computes a value from comparisons, guards, or constants, list each one** and write an example at its boundary and one step either side.
-12. **For code that follows an outside standard, list each rule you take from it and name its source**, such as a published specification, a law, a registry, or an agency's calendar, and give each rule its own test. Read the source when it is public, and mark each rule you cite from memory.
-13. **Vary one thing per test**, and give a new input variant its own case.
-14. **A card that only changes fixed text a person reads has no red step.** Apply the card's wording, run its read check until it prints what the card expects, and commit, all in one pass, with no probe.
-15. Treat a sentence the app builds from data as behavior, which takes the full cycle, and assert the data it carries, never its wording.
-16. **When the bug is something you saw on screen, test what it stopped the person doing**: perform that action in the test and assert the values the person reads afterward.
-17. Run a layout test, such as whether a control fits its cell, only while working the design toward what the operator has in mind, delete it once the operator has looked at the result, and do not count the action test as covering the layout.
-18. **A UI end-to-end test is temporary.** Use it while you build, keep it out of the feature's commit, and delete it once the operator has seen the result.
-19. **Write a throwaway test whenever it helps**, such as pinning what poorly tested code does before you change it, or trying an idea in a one-off experiment. Keep it out of the commit and delete it once it has done its job; the rules here for the suite's tests and their time budgets do not bind it.
-20. **Aim for each test to finish in 100 ms or less**, and never sleep in a test: wait on the condition itself, or control the clock. Treat every time budget in this skill as a flag for speed work, and write the test that proves the behavior even when it runs over, because accuracy comes before security and security before performance.
-21. **If you read a CI run's duration and it took longer than 10 minutes, tell the operator**, with the run and its time, so they can plan a slice to speed it up.
-22. **Write no benchmark into the suite**: no performance, load, stress, speed, or memory test, unless the operator asks for one to stay. Put such a measurement in a script outside the suite, for a job that runs on a schedule and reports, and never let its result block a card.
-23. If the operator complains that tests run slowly or that something uses too much memory, then write a throwaway measurement, report what it printed, and delete it; never keep it as a regression test.
-24. **Fix every flaky test**, one that passes and fails on the same code, as soon as you see it: find its cause and fix that, in its own commit when this card did not cause it. Never re-run it until it passes, skip it, or quarantine it to get green.
-25. **Name the interface before the test file exists**: say which public function or module the assertion will be written against, and in one line what a test there catches that a test one level up would miss.
-26. Anchor the test against the probe output from step 0.
-27. Write a single, focused test for that functionality (Gray).
-28. Run the test and see it fail (Red) because the implementation doesn't exist yet.
-29. Verify the test is testing what you think it is; a test that passes too easily, or fails for the wrong reason, doesn't count.
+5. **Write no test for a migration, its up file or its down file.** Check it by hand exactly once, as `writing-code`'s PostgreSQL reference says, and never add it to the suite: a migration never changes once it has run, although it runs code.
+6. **Never assert that something nobody computes is absent**, such as a column, a field, a piece of markup, or a log line, even when the absence guards privacy or security. Two tests are exceptions: a test that creates the thing, deletes it, and asserts it is gone, and a test that asserts a function or a request returned exactly an empty or null value, such as `[]` or `null`, as the boundary rule needs. Everywhere else, assert the whole value that is there, such as the exact list of rows returned or the refusal a request gets.
+7. **Give each behavior one test, at the lowest level that can observe it.** Before you write a test, find the one that already proves this behavior, and add your case there or write nothing.
+8. **Assert only what the test's title names**, and put an assertion about another step's output in that step's test.
+9. **Assert what a person reads or what the system stores, never the markup around it.** If a state shows only through styling, add a stable attribute to the markup (`data-state="done"`) and assert that.
+10. **If a behavior shows only in output text, assert the value that proves it**, such as a count, a name, or a state, and never the wording around that value.
+11. **Pin no output the code derives from another source**, such as a literal generated from a schema, a validator, or a table; test the conversion once, for every caller.
+12. **Work out every expected value without the code under test**: by hand, from a simpler model written in the test, or from a law the result must obey. Never call the module, or anything it exports, to produce the expected side of an assertion.
+13. **For code that computes a value from comparisons, guards, or constants, list each one** and write an example at its boundary and one step either side.
+14. **For code that follows an outside standard, list each rule you take from it and name its source**, such as a published specification, a law, a registry, or an agency's calendar, and give each rule its own test. Read the source when it is public, and mark each rule you cite from memory.
+15. **Vary one thing per test**, and give a new input variant its own case.
+16. **A card that only changes fixed text a person reads has no red step.** Apply the card's wording, run its read check until it prints what the card expects, and commit, all in one pass, with no probe.
+17. Treat a sentence the app builds from data as behavior, which takes the full cycle, and assert the data it carries, never its wording.
+18. **When the bug is something you saw on screen, test what it stopped the person doing**: perform that action in the test and assert the values the person reads afterward.
+19. Run a layout test, such as whether a control fits its cell, only while working the design toward what the operator has in mind, delete it once the operator has looked at the result, and do not count the action test as covering the layout.
+20. **A UI end-to-end test is temporary.** Use it while you build, keep it out of the feature's commit, and delete it once the operator has seen the result.
+21. **Write a throwaway test whenever it helps**, such as pinning what poorly tested code does before you change it, or trying an idea in a one-off experiment. Keep it out of the commit and delete it once it has done its job; the rules here for the suite's tests and their time budgets do not bind it.
+22. **Aim for each test to finish in 100 ms or less**, and never sleep in a test: wait on the condition itself, or control the clock. Treat every time budget in this skill as a flag for speed work, and write the test that proves the behavior even when it runs over, because accuracy comes before security and security before performance.
+23. **If you read a CI run's duration and it took longer than 10 minutes, tell the operator**, with the run and its time, so they can plan a slice to speed it up.
+24. **Write no benchmark into the suite**: no performance, load, stress, speed, or memory test, unless the operator asks for one to stay. Put such a measurement in a script outside the suite, for a job that runs on a schedule and reports, and never let its result block a card.
+25. If the operator complains that tests run slowly or that something uses too much memory, then write a throwaway measurement, report what it printed, and delete it; never keep it as a regression test.
+26. **Fix every flaky test**, one that passes and fails on the same code, as soon as you see it: find its cause and fix that, in its own commit when this card did not cause it. Never re-run it until it passes, skip it, or quarantine it to get green.
+27. **Name the interface before the test file exists**: say which public function or module the assertion will be written against, and in one line what a test there catches that a test one level up would miss.
+28. Anchor the test against the probe output from step 0.
+29. Write a single, focused test for that functionality (Gray).
+30. Run the test and see it fail (Red) because the implementation doesn't exist yet.
+31. Verify the test is testing what you think it is; a test that passes too easily, or fails for the wrong reason, doesn't count.
 
 ### 2. Implement Minimum Code (Green)
 
