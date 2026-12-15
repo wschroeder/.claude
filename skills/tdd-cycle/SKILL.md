@@ -130,8 +130,9 @@ mix test path/to/test.exs
 ### 4. Self-Review (mandatory before declaring done)
 
 1. After GREEN and before handing off or saying "complete", close these gates, and fix a failing gate in the loop.
-2. Hand a decision to the user only when their answer changes the design or product behavior, such as which type, which name, or clear-vs-error; close a missing validation, an unguarded write, or a robustness fix yourself.
+2. Hand a decision to the user only when their answer changes the design or product behavior, such as which type, which name, or clear-vs-error; fix a failing gate yourself.
 3. If you catch yourself writing "this is the user's call" or "doesn't block", treat it as a deferral and close the gate.
+4. Add a guard, a validation, or a robustness fix only where the card names it, or where an input that a real caller or user sends triggers the case, judged as `quick-review`'s "Real-input gate" judges a finding.
 
 **4a. Check every clause against what you built, with or without tests.**
 

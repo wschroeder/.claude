@@ -86,7 +86,7 @@ Pass 5:
 
 ### 2.3 Defense-in-depth in isolation
 
-1. Read each new or changed function as if an untrusted caller calls it, grep every live caller for any validation it relies on, and guard at the function boundary too.
+1. Read each new or changed function that takes input straight from an I/O stream, such as a request, a file, a socket, or a person typing, as if an untrusted party sends that input, and check the input there. Judge a function that only the program's own code calls by `writing-code`'s rule to check only what real callers send.
 2. Flag a function that passes on a sentinel, such as "no challenge stored", unless a sibling in the call chain still enforces authentication.
 3. Never drop a finding because "the page always sends it" or because a guard further down refuses the worst case: post the request without the field, through the route, and quote what the server answers.
 

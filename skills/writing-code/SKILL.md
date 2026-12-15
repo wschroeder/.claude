@@ -1,6 +1,6 @@
 ---
 name: writing-code
-description: Everything that holds around a code change in any language — probing an unfamiliar boundary before building on it, tracing every caller, comment, test and outside reference it reaches, comment discipline, naming over narration, error returns that match what callers destructure, keeping raw secrets out of logs, guarding at the function boundary, and the reviews the finished diff owes: quick-review always, security-review when the diff touches outside input, auth, the network, a shell, a query, a secret, or a dependency. Routes to the language skill when one exists, and carries references for PostgreSQL schema work and for user interfaces: controls that match how the app already does the same action, and help text that states facts only. Loaded by tdd-cycle before the test, and on its own whenever code, comments, or docstrings change, whenever anything a person reads on an app's screens changes, such as a label, help text, or a tooltip, even in a design document, or when a language has no skill of its own.
+description: Everything that holds around a code change in any language — probing an unfamiliar boundary before building on it, tracing every caller, comment, test and outside reference it reaches, comment discipline, naming over narration, error returns that match what callers destructure, keeping raw secrets out of logs, checking only the inputs real callers send, and the reviews the finished diff owes: quick-review always, security-review when the diff touches outside input, auth, the network, a shell, a query, a secret, or a dependency. Routes to the language skill when one exists, and carries references for PostgreSQL schema work and for user interfaces: controls that match how the app already does the same action, and help text that states facts only. Loaded by tdd-cycle before the test, and on its own whenever code, comments, or docstrings change, whenever anything a person reads on an app's screens changes, such as a label, help text, or a tooltip, even in a design document, or when a language has no skill of its own.
 ---
 
 ## Purpose
@@ -123,7 +123,7 @@ Before writing or dispatching any change, one-line or large, grep for each of th
 4. **Parse at the edge, don't validate inside.** Parse outside input once, where it enters, such as a request, a file, a model reply, or a query result, into a declared internal type, pass that type around, and convert it back only on the way out.
 5. Do not re-check a parsed type inside the code. If a value inside still has its raw outside shape, trace it back to where it entered and parse it there.
 6. Answer a failed parse with that interface's refusal (a 400 over HTTP), never a crash; the language skill or reference in the table above carries how.
-7. **Guard at the function boundary, not at the caller.** If a function relies on its caller validating X, and X's type does not already carry the guarantee, guard X here too.
+7. **Check only what real callers send.** Before adding a check on a function's input, read every caller of that function, and check only for a value one of them sends. Write no check for a shape or value that no caller in the program passes, whatever a future caller might do; outside input gets its check where it enters, as the parse-at-the-edge rule says.
 
 ## Product rules that reach the code
 
