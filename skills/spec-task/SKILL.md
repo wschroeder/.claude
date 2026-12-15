@@ -22,7 +22,7 @@ description: Turns a design conversation into updated design documents and a sli
 7. Keep no third document: no plan file, no index, no per-slice leaf, and no record of decisions already made. A product decision goes in the design, a code decision in the code, and everything not yet done is a card.
 8. For an unclear case, ask who would have to open the file to keep the sentence true, and whether they have any reason to. Design prose never points at code; a doc comment may point at a design section.
 9. Specify only the current slice deeply, with EARS text, a proof command, and acceptance criteria on the card; give everything past it one sentence in the look-ahead sketch, if the repository keeps one, and at most a card title with its dependency edges.
-10. On a returning initiative, take Sections 1, 2, and 3 from the design documents and open cards: the stated definition of released, the product rules already settled, and the questions the open cards hold. Research and ask nothing already settled, and specify only the slice Section 1 names.
+10. On a returning initiative, take Sections 1, 2, and 3 from the design documents and open cards: the product rules already settled and the questions the open cards hold. Research and ask nothing already settled, and specify only the slice Section 1 names.
 11. Build each section from the one above it, and check it with the one below.
 12. If a section fights the work rather than catching something, say so in the response instead of skipping it.
 
@@ -54,7 +54,7 @@ description: Turns a design conversation into updated design documents and a sli
 2. Run no other budget check in this template.
 3. If you stop partway because the next section will not fit, stop at a section boundary and write the handoff through `clear-task` yourself in that turn, never recommending that the operator run it.
 
-## 1. Setup, boundaries, and what "released" means here
+## 1. Setup and boundaries
 
 1. Print the real output of:
 
@@ -72,16 +72,10 @@ $ ls -d docs design specs 2>/dev/null
 5. If it keeps its cards in bd, read [references/bd-commands.md](references/bd-commands.md) now. If not, Section 6's stories and task records are the backlog, and Sections 7 and 10 say what that changes.
 6. Find the design documents: name the directory and how you found it, list it, and state in two or three sentences what the product does, from the documents, not the conversation.
 7. If the repository holds no design documents, say so in one line as a finding and carry on.
-8. Take three things from them: the definition of released, if stated; the behavior the current slice must match; and the questions they leave open.
+8. Take two things from them: the behavior the current slice must match, and the questions they leave open.
 9. Restate none of their rules elsewhere; where this conversation corrects or adds to them about the product, Section 5 writes it and Section 8 commits it.
-10. Settle the definition of released, which is the operator's to decide, by the first of these that applies:
-    - If a design document or existing plan in this repository states one, quote it with file and line, treat it as settled, and do not ask.
-    - If a `project-definition-of-done` skill is listed, load it, use it, and say so.
-    - If the handoff this session opened on quotes the operator's definition, use it, say it came from the handoff, and do not offer to record it.
-    - Otherwise ask the operator with AskUserQuestion, quote the answer as a source line in Section 2, and offer in the same turn to record it as that skill.
-11. Never answer the definition of released yourself, and never proceed without it.
-12. Make the definition describe a shape, not a scope; words such as *fully*, *complete*, *all*, and *end to end* mean it describes the finished product. Offer only options that pass, and rewrite one the operator supplies that does not.
-13. Decide which slice this pass specifies. On a brand-new initiative, the slice is the walking skeleton Section 4 cuts. Otherwise read the look-ahead sketch if one exists, the backlog, the last demo's feedback, and any retro findings from a review, and name the next slice:
+10. Treat the operator's acceptance at a slice's demo as its release; `demo-task` runs the real thing the slice built, so ask the operator nothing about what released means.
+11. Decide which slice this pass specifies. On a brand-new initiative, the slice is the walking skeleton Section 4 cuts. Otherwise read the look-ahead sketch if one exists, the backlog, the last demo's feedback, and any retro findings from a review, and name the next slice:
 
 ```
   slice:      S<n> — <name>
@@ -91,10 +85,10 @@ $ ls -d docs design specs 2>/dev/null
   carries:    <requirements the last demo's feedback added, by id>
 ```
 
-14. Cut a path through the system, not a layer of it, and resize or split the sketch's slice if it no longer fits what exists. Decide only the next slice.
-15. Make one slice one feature: write the `a person can` line as one sentence naming one capability. If it needs an "and" to join two capabilities a user would think of separately, cut there and specify the first half. Let the sentence decide the cut, never the task count.
-16. If the slice adds a new screen, or changes how a screen works, and the operator has not approved a prototype of it, make the slice a sculpt: print the slice block, say in one line that it starts as a sculpt, load `demo-task`, and build the screen in its rapid mode on made-up data. Run Section 2 onward only once rapid mode hands the approved screen back.
-17. Otherwise, do not stop here: print the slice block and go on to Section 2. The operator approves it together with its stories at the one approval stop.
+12. Cut a path through the system, not a layer of it, and resize or split the sketch's slice if it no longer fits what exists. Decide only the next slice.
+13. Make one slice one feature: write the `a person can` line as one sentence naming one capability. If it needs an "and" to join two capabilities a user would think of separately, cut there and specify the first half. Let the sentence decide the cut, never the task count.
+14. If the slice adds a new screen, or changes how a screen works, and the operator has not approved a prototype of it, make the slice a sculpt: print the slice block, say in one line that it starts as a sculpt, load `demo-task`, and build the screen in its rapid mode on made-up data. Run Section 2 onward only once rapid mode hands the approved screen back.
+15. Otherwise, do not stop here: print the slice block and go on to Section 2. The operator approves it together with its stories at the one approval stop.
 
 ## 2. Source lines from the design conversation
 
@@ -183,7 +177,7 @@ complex           While <precondition>, when <trigger>, the <system>
 22. Give a requirement to compare against reference material a proof that fails when no reference is saved: name a directory outside the repository for the reference images, and make the proof list at least one image there beside the capture. Require the card's note to name each reference image used; a search result with no picture is not a reference.
 23. End every slice in a requirement whose proof command produces something a person can look at and operate. If every requirement is an internal module, the cut was horizontal.
 24. Where the slice's behavior is reachable only by a request the product's own screens never send, such as a server refusing a save no edit can produce, say so in that last requirement. Prove it with the test that sends the request, have the demo show the screens behaving as before, and never forge the request at the demo.
-25. Where the definition of released says a person operates the thing, prove one requirement by the input that person sends, the press, keystroke, or request itself arriving as it does in the assembled product, never by calling the code it would reach. If `project-drive` is listed, load it for how to send real input; if not, say so in one line and write the requirement anyway.
+25. Where a person operates the thing the slice builds, prove one requirement by the input that person sends, the press, keystroke, or request itself arriving as it does in the assembled product, never by calling the code it would reach. If `project-drive` is listed, load it for how to send real input; if not, say so in one line and write the requirement anyway.
 26. Have the card carrying that requirement write the operator's steps and commit no script: its design writes the demo file's operate-it steps into `/.tmp/demos/<date>-<slug>/demo.md` by `demo-task` Section 3's method, with a "check after" line for each thing the person will see, and its check reads "walked at the demo". Add no browser test, drive script, or driver to the repository.
 27. Aim that input at the thing as a person sees it, never at a coordinate the code returns: name the target from the screen, and compare what answers the input against what the person aims at.
 

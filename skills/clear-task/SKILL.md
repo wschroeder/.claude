@@ -77,9 +77,8 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 
 1. Carry verbatim the operating rules the operator stated this session about how the work is done, each naming its concrete behavior; if there were none, write `None`.
 2. Never derive a rule from a principle: quote the operator's words and stop. A limit on running a kind of test never forbids writing one.
-3. Carry the operator's definition of released here word for word whenever no project document holds it.
-4. Carry the operator's answer on where git ignores `/HANDOFF.md` here word for word once `session-loop` step 2 has it: yes means `.gitignore`, no means `.git/info/exclude`.
-5. For every directive inherited in the opening prompt, do one of three things and say which in one line: carry it forward where it still binds; record it as a card or design document line where it became plan or product; or strike it where the session carried it out or the operator withdrew it. Never drop one silently, or decide that a directive you did not hear spoken was never yours.
+3. Carry the operator's answer on where git ignores `/HANDOFF.md` here word for word once `session-loop` step 2 has it: yes means `.gitignore`, no means `.git/info/exclude`.
+4. For every directive inherited in the opening prompt, do one of three things and say which in one line: carry it forward where it still binds; record it as a card or design document line where it became plan or product; or strike it where the session carried it out or the operator withdrew it. Never drop one silently, or decide that a directive you did not hear spoken was never yours.
 
 ## 6. Learned this session
 

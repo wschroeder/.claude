@@ -57,8 +57,7 @@ $ bd list --no-labels
 
 3. Take Demoable as this template's input: `tdd-cycle` leaves a card there, and only a demo moves it to Done.
 4. If `bd list --status demoable` errors or returns nothing on a slice whose cards are closed, say in one line that the project has not registered the status, and read Done as the input instead. The project runs `bd config set status.custom "demoable:wip"` itself.
-5. State the definition of released, taking the first that exists: `project-definition-of-done` if listed, loaded here; the design documents or README, quoted with file and line; or the handoff's quote from the operator, saying it came from the handoff. If none exists, stop.
-6. If the current slice has no closed bead and none of its proof commands passes, say in one line that it has not started and that building it is `tdd-cycle`, and stop without running Sections 2 through 6.
+5. If the current slice has no closed bead and none of its proof commands passes, say in one line that it has not started and that building it is `tdd-cycle`, and stop without running Sections 2 through 6.
 
 ## 2. Where the slice actually stands
 
@@ -93,7 +92,7 @@ Story: As a <person who uses the product>, I can <what they can do>.
 ## 3. The demo
 
 1. **Suspended while rapid mode is on** — see "Rapid mode" above. Produce no artifact and write no reproduction command until the operator approves.
-2. Show the definition of released being met by the thing itself, not by tests passing.
+2. Show the slice working in the real thing it built, not by tests passing; the operator's acceptance here is the slice's release.
 3. If a walk step needs a model, dataset, or setting other than the operator's environment names, or spends money, ask about that alone before walking, outside Section 4's ask. If they say no, leave the step out and write "the walk did not check this" against it.
 4. Write one record:
 
@@ -211,6 +210,5 @@ spec -> build -> DEMO
 2. It runs no build work; that is `tdd-cycle`, or `session-loop` unattended.
 3. It inspects no process, reads no transcripts, and changes no skill; that is `systematize`, when the operator asks.
 4. It repairs no failing proof command.
-5. It decides no definition of released; the operator settles it in `spec-task` Section 1.
-6. It writes no status, card id, or slice number into a design document.
-7. It pushes nothing outward.
+5. It writes no status, card id, or slice number into a design document.
+6. It pushes nothing outward.
