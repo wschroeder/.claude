@@ -82,9 +82,10 @@ Pass 7:
 
 ### 7.10 Range-assertions are correctness gaps, not style
 
-1. Flag an assertion that permits several values when the correct value is known as a test-quality gap, never a style nit, such as a status in a list, a substring match on a specified message, or a not-nil check where an exact value is meant.
-2. Require the assertion to pin the known status, message, or value.
-3. Permit a range only when the test truly accepts every value in it, with a comment saying why.
+1. Flag an assertion that permits several values when the correct value is known as a test-quality gap, never a style nit, such as a status in a list or a not-nil check where an exact value is meant.
+2. Require the assertion to pin the known status or value.
+3. Make a Fix of an assertion that pins a message's wording: rewrite it to assert the value in the message that proves the behavior, such as a count, a name, or an error kind.
+4. Permit a range only when the test truly accepts every value in it, with a comment saying why.
 
 ### 7.12 Global-mock + async combination
 
@@ -137,4 +138,5 @@ Pass 7:
 ### 7.22 A fixed bug's test belongs to the feature, and asserts the symptom
 
 1. Put the assertion for a fixed bug into the feature test that missed it, never into a new test named after the bug.
-2. Assert the symptom a person saw, such as the flag, the message, the status, or the page text, and never only a figure that implies it.
+2. Assert the symptom a person saw, such as the flag, the status, or the value the page shows, and never only a figure that implies it.
+
