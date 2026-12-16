@@ -150,6 +150,8 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 31. Keep chat replies to a few sentences: the finding and what it means. Leave out the process and the supporting detail unless asked.
 32. Never use markdown tables in chat; use lists or a code block.
 33. Say that an example is one in a noun, such as "an example project", and leave out any sentence that steps out of the example to call it made up or written for this page.
+34. Write American English, such as "gotten" and "color".
+35. Use the plain phrasing a person would say aloud, and leave out compressed sayings.
 
 ## Global Skills Routing
 
