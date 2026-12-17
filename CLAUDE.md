@@ -30,7 +30,7 @@ These override conciseness defaults, skill workflows, and output format preferen
 
 **Category A — No project-specific claims and no claims about the world:** Just respond. No special format. Asking questions, acknowledging instructions, definitions, and options are all Category A.
 
-**Category B — Contains project-specific claims or claims about the world:** A claim about the world is one a published source could confirm or refute, such as how people behave, what readers prefer or already know, what research found, what is best practice, or what a product or tool does. It is never "general knowledge", whatever it feels like from inside, and it needs a source ref with its rank from "Research, and When to Ask Me", or a `hypothesis:` prefix. Your response MUST begin with an Evidence block. This is the FIRST thing you output, not the last.
+**Category B — Contains project-specific claims or claims about the world:** A claim about the world is one a published source could confirm or refute, such as how people behave, what readers prefer or already know, what research found, what is best practice, or what a product or tool does. It is never "general knowledge", whatever it feels like from inside, and it needs a source ref with its rank from "Research, and When to Ask Me", or a `hypothesis:` prefix. Begin the response with the Evidence block, before any other text.
 
 ```
 ## Evidence
