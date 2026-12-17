@@ -100,7 +100,7 @@ awk '/<script>/{f=1;next}/<\/script>/{f=0}f' <page>.html > <scratchpad>/map.js &
 4. Count lit lines with `#stage .edge:not(.quiet):not(.dim) > path`, because labels and badges move to a separate top layer.
 5. Select clickable boxes with `[role="button"][aria-label]`.
 6. Make string edits to the page with the Edit tool rather than a Python or sed replace, which can break JavaScript quoting; run the syntax check after each one.
-7. Save probes as files beside the work rather than retyping them, and load only the skill the next step needs, because this work has run four sessions out of context.
+7. Save probes as files beside the work rather than retyping them, and load only the skill the next step needs.
 
 ## Autonomous behaviour
 
