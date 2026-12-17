@@ -134,36 +134,6 @@ def main():
                  "The page loads."):
         assert vs.measure(text)["frame_breaks"] == [], text
 
-    # every comma before a coordinating conjunction or a trailing reason is
-    # listed, because only a reader can tell whether a second subject follows
-    for text in ("This column shows the number, or how many records it has.",
-                 "It can only append, and never takes anything back.",
-                 "The PR says changes requested, because that is the last review.",
-                 "The build failed, since the lockfile changed.",
-                 "Put two concerns in one pass, and you will leave one unchecked.",
-                 "It is short, but it is wrong.",
-                 "It ran, so it passed.",
-                 "Nobody asked, yet it shipped.",
-                 "It did not stop, nor did it warn."):
-        assert vs.measure(text)["comma_candidates"] == [text], text
-    for text in ("It can only append and never takes anything back.",
-                 "Once the evidence is on the page, an unsupported claim has nowhere to sit.",
-                 "A record, a document and a line item."):
-        assert vs.measure(text)["comma_candidates"] == [], text
-    # a bare conjunction that a pronoun or a determiner follows may open a
-    # second clause, so the sentence is listed for the writer to mark
-    for text in ("The job retries only when the queue is full and the worker reports a timeout.",
-                 "It stopped but it left a note.",
-                 "Run it again or this test fails.",
-                 "It ran so we shipped.",
-                 "It was late yet they waited."):
-        assert vs.measure(text)["missing_comma_candidates"] == [text], text
-    for text in ("It can only append and never takes anything back.",
-                 "The job retries, and the worker reports a timeout.",
-                 "Grand and others reported it.",
-                 "Salt and theory both mattered."):
-        assert vs.measure(text)["missing_comma_candidates"] == [], text
-
     # tropes: phrasings a reader spots as machine-written, each listed for a rewrite
     for text in ("Open the log yourself where a mistake would cost you.",
                  "Pick a task you would act on, where a wrong answer would cost you something.",
@@ -276,17 +246,12 @@ def main():
         fh.write("A sentence about nothing.")
     fd2, listed = tempfile.mkstemp(suffix=".txt")
     with os.fdopen(fd2, "w") as fh:
-        fh.write("It shows the number, or how many records it has. It stopped but it left a note. "
-                 "The cache expired, so nothing is reused. A row holds the total. "
+        fh.write("The cache expired, so nothing is reused. A row holds the total. "
                  "The key is made up for this page. "
                  "Check it where a mistake would cost you.")
     try:
         proc = subprocess.run([sys.executable, os.path.join(HERE, "voice_stats.py"), listed],
                               capture_output=True, text=True)
-        assert "\ncomma candidates (2)" in proc.stdout, proc
-        assert "  It shows the number, or how many records it has." in proc.stdout, proc
-        assert "missing comma candidates (1)" in proc.stdout, proc
-        assert "  It stopped but it left a note." in proc.stdout, proc
         listing = lambda header: proc.stdout.split(header)[1].split("\n\n")[0]
         assert "\n  The cache expired, so nothing is reused." in listing("so negations (1)"), proc
         assert "\n  A row holds the total." in listing("holds and keeps (1)"), proc

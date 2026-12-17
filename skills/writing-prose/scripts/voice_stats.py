@@ -40,14 +40,6 @@ PUNCHLINE = re.compile(r",\s*and\b[^.;:]{0,60}?\b(?:no|none|nothing|never|nobody
 # The same zinger after ", so": the consequence names what is missing instead of
 # what happens, as in "so the next run does not reuse it".
 SO_NEGATION = re.compile(r",\s*so\b[^.;:]{0,80}?(?:\b(?:no|none|nothing|never|nobody|no one|not|cannot)\b|n't\b)", re.I)
-# A comma before a coordinating conjunction or a trailing reason is right only
-# when a second subject follows, or the main clause is negative, and only a
-# reader can tell which.
-COMMA_CANDIDATE = re.compile(r",\s+(?:for|and|nor|but|or|yet|so|because|since)\b", re.I)
-# A bare conjunction that a pronoun or a determiner follows usually opens a
-# second clause, which needs the comma. "For" is left out because it is nearly
-# always a preposition, and "nor" because the verb comes before its subject.
-MISSING_COMMA = re.compile(r"(?<!,)\s(?:and|but|or|so|yet)\s+(?:a|an|the|this|that|these|those|each|every|its|his|her|their|our|my|your|i|you|he|she|it|we|they)\b", re.I)
 HOLD_KEEP = re.compile(r"\b(?:hold|holds|holding|held|keeps|kept)\b", re.I)
 FRAME_BREAK = re.compile(r"\bthis\s+(?:page|lesson)\b|\bmade\s+up\b(?!\s+of\b|\s+\w+\s+mind)|\bfictional\b|"
                          r"\bfor\s+illustration\b", re.I)
@@ -145,8 +137,6 @@ def measure(text):
         "em_dashes": len(re.findall("—", text)),
         "maxim_candidates": [s for s in sents if MAXIM.match(s)],
         "silent_tails": [s for s in sents if SILENT_TAIL.search(s)],
-        "comma_candidates": [s for s in sents if COMMA_CANDIDATE.search(s)],
-        "missing_comma_candidates": [s for s in sents if MISSING_COMMA.search(s)],
         "closing_verbs": [s for s in sents if CLOSING_VERB.search(s)],
         "punchlines": [s for s in sents if PUNCHLINE.search(s)],
         "so_negations": [s for s in sents if SO_NEGATION.search(s)],
@@ -233,14 +223,6 @@ def main():
         print("\n%s (%d) -- trope, rewrite every one: %s:" % (header, len(m[key]), fix))
         for s in m[key]:
             print("  " + s)
-    print("\ncomma candidates (%d) -- mark each keep or cut with the CLAUDE.md"
-          " comma rule that allows it:" % len(m["comma_candidates"]))
-    for s in m["comma_candidates"]:
-        print("  " + s)
-    print("\nmissing comma candidates (%d) -- mark each add or leave: a second"
-          " subject after the conjunction needs the comma:" % len(m["missing_comma_candidates"]))
-    for s in m["missing_comma_candidates"]:
-        print("  " + s)
     if failed:
         print("\n%d band(s) missed: %s" % (len(failed), ", ".join(failed)))
         return 1

@@ -56,7 +56,7 @@ When the reader is outside the team, such as a customer or a client stakeholder,
 Every tier runs this on its finished text.
 
 1. Save the text to a file in the scratchpad and run `python3 scripts/voice_stats.py <file>`.
-2. Mark each maxim candidate, silent tail, closing verb, punchline, and comma candidate keep or cut, and fix every one you cut.
+2. Mark each maxim candidate, silent tail, closing verb, and punchline keep or cut, and fix every one you cut.
 3. Rewrite every so negation yourself, as part of the revision, without listing them for the reader.
 4. Rewrite every sentence the script lists as a trope in plain words, and never mark one keep:
    - A hold or a keeps, such as "if a rule must hold" or "a project keeps the key": make a person the subject, or write has or includes.
@@ -73,21 +73,29 @@ Every tier runs this on its finished text.
 7. Rewrite a silent tail, a sentence that ends on what nobody did, to name the actor that stayed silent.
 8. Replace a closing verb such as "settled" or "resolved" with the act, such as "nobody has checked".
 9. Cut a punchline, a clause tacked on with ", and" that ends on a negative count or an absence, from a title, a headline, or an opening sentence.
-10. Mark a comma candidate keep only by naming the CLAUDE.md comma rule that allows it.
-11. Mark each missing comma candidate add when the words after the conjunction carry a subject of their own, and leave otherwise.
-12. Rewrite until a missed long-sentence band lands, by joining sentences that make one point, and never keep the miss because the text should be brief.
-13. Report any other band the script says you missed in one line with the reason you kept the text, or rewrite until it lands.
-14. Ignore the bands on text under five sentences.
+10. Rewrite until a missed long-sentence band lands, by joining sentences that make one point, and never keep the miss because the text should be brief.
+11. Report any other band the script says you missed in one line with the reason you kept the text, or rewrite until it lands.
+12. Ignore the bands on text under five sentences.
 
 ## Answer each sentence rule in writing
 
 Tier two and tier three run this after the voice check.
 
-1. Read the finished text against every rule in `~/.claude/CLAUDE.md` "Communication Style" except the five that govern the reply: the options rule, the ask rule, the rule to answer only what was asked, the chat-length rule, and the tables rule. A rule added to CLAUDE.md later joins the check unless you add it to that list.
-2. Put the answers in the reply that hands the text over, under a heading "Sentence rules", one entry per rule, named by its topic.
-3. Answer each entry by quoting every sentence you fixed under that rule, before and after; or by giving the number of sentences you read for it; or by saying in a few words why the rule cannot apply, such as "no dates".
-4. Under the colon rule, list every sentence that has no main verb, including headings' captions and bullets, and mark each fixed or kept with the reason.
-5. Treat an entry that says only "checked", "no issues", or "passes", and an entry with no answer, as an open item, and do not hand the text over while one is open.
+1. Take the rules in `~/.claude/CLAUDE.md` "Communication Style" one at a time, in their order, except the five that govern the reply: the options rule, the ask rule, the rule to answer only what was asked, the chat-length rule, and the tables rule. If CLAUDE.md gains a rule later and you leave it off that list, then the rule joins the check.
+2. Give each rule its own pass over the whole text, and look for that rule's faults only during that pass.
+3. Run `python3 scripts/rule_check.py --list` to see which rules have a check; a rule can have more than one.
+4. If a rule has a check, run it first as `python3 scripts/rule_check.py <check> <file>`, mark every sentence it lists fixed or kept, and give the reason for each one you keep.
+5. Then read the whole text for that rule anyway because a check lists sentences by pattern and misses the ones its patterns do not reach.
+6. If the text includes strings a program shows, such as the messages in a page's scripts, put them in the file you check.
+7. Put the answers in the reply that hands the text over, under a heading "Sentence rules", one entry per rule, named by its topic.
+8. Answer each entry with what that rule's pass found: how many sentences each check listed, every sentence you fixed under the rule, before and after, and every listed sentence you kept and the reason you kept it. If the rule cannot apply, say why in a few words, such as "no dates".
+9. Under the colon rule, list every sentence that has no main verb, including headings' captions and bullets, and mark each fixed or kept with the reason.
+10. Treat an entry that says only "checked", "no issues", or "passes", and an entry with no answer, as an open item, and do not hand the text over while one is open.
+11. Repeat the whole set of rule passes over the text until one full set makes no fix, and hand the text over only after that clean set.
+12. Count as a fix only a change that names the rule the sentence broke and what a reader would misread, miss, or trip on; list a sentence that would only read differently as kept, with that reason.
+13. Before you keep a rewrite that changes what a sentence claims, check the new claim against the thing it describes, such as the code, the data, or the source.
+14. If a pass rewrites a sentence that an earlier pass already rewrote, stop rewriting that sentence, keep the better of the versions, and name it in the report.
+15. Give each repeated set its own numbered entry under "Sentence rules", so the last entry shows the set that made no fix.
 
 ## Order the reply that hands the text over
 
@@ -103,10 +111,11 @@ A code comment, a commit message, a Slack reply, a short email, or a one-paragra
 
 1. Say the point in the first sentence, and let everything after it support that point.
 2. Do not dump, outline, or announce a count.
-3. Check the text against the CLAUDE.md rules in three separate passes: one for commas, one for where each subject ends and its main verb begins, and one for sentences a reader could take two ways.
-4. Run the voice check.
-5. If you are writing as the operator to someone they have written to before, read [references/register.md](references/register.md) now.
-6. If you are planning a how-to or help guide or a support runbook, read [references/how-to.md](references/how-to.md) now, before planning, because it changes the order of work when a set holds more than one guide.
+3. Run `python3 scripts/rule_check.py` with the `conjunction-comma`, `clause-comma`, and `instruction-pair` checks on the text, and mark every sentence they list fixed or kept.
+4. Check the text against the CLAUDE.md rules in three separate passes: one for commas, one for where each subject ends and its main verb begins, and one for sentences a reader could take two ways.
+5. Run the voice check.
+6. If you are writing as the operator to someone they have written to before, read [references/register.md](references/register.md) now.
+7. If you are planning a how-to or help guide or a support runbook, read [references/how-to.md](references/how-to.md) now, before planning, because it changes the order of work when a set holds more than one guide.
 
 ---
 
@@ -219,7 +228,7 @@ Sentence rules belong to CLAUDE.md "Communication Style", code and comments to `
 ## Autonomous behaviour
 
 1. Pick the tier without asking, and say in one line which you picked.
-2. Run tier one and tier two inline without stopping.
+2. Run tier one and tier two inline without stopping, and repeat the sentence-rule passes without asking between sets.
 3. At tier three, if a person drafts the body, stop after step 4 and show the operator the derived order and the free choices.
 4. At tier three, if a generator writes the body from a declared list of parts, carry on without stopping.
 5. Report script output verbatim.
