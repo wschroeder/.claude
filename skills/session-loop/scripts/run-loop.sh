@@ -356,6 +356,12 @@ BLOCKED line itself once its demo exists and has been walked. Never write
 BLOCKED only to ask for a demo: the supervisor then has nothing to show the
 operator and sends the run back to build one.
 
+When the work walks a list that can take more than one session, such as the
+pages of a review pass, keep the list in $HANDOFF as "- [ ]" lines and mark each
+item you finish "- [x]". A session that commits nothing counts as progress only
+when it marks more items done, so a pass that finds nothing to fix is stopped
+partway unless its list is in $HANDOFF.
+
 If instead you have finished everything the handoff asks for and there is no
 next piece of work left, make the first line of $HANDOFF read "DONE" — on its
 own or followed by one sentence — and stop. The loop will halt and report the
@@ -593,6 +599,10 @@ uncommitted_work() {
   done
 }
 
+ticked_lines() {
+  grep -cE '^[[:space:]]*- \[[xX]\]' "$HANDOFF_PATH" || true
+}
+
 # bd keeps the board outside the git tree, so a session whose only work is
 # moving a card leaves the tree exactly as it found it.
 board_state() {
@@ -742,6 +752,7 @@ $PENDING_FINDINGS"
   WALK_PATH="$(walk_path)"
   WALK_BEFORE="$([ -z "$WALK_PATH" ] || cksum 2>/dev/null < "$WALK_PATH" || true)"
   HANDOFF_BEFORE="$(cksum < "$HANDOFF_PATH")"
+  TICKED_BEFORE="$(ticked_lines)"
 
   set -- -p "$PENDING_FINDINGS$(cat "$HANDOFF_PATH")$(protocol)"
   set -- "$@" --output-format json
@@ -861,6 +872,13 @@ SUMMARY
       printf '  the session committed nothing but added to the walk record; carrying on.\n'
       continue
     fi
+    # A pass that reads pages and finds nothing to fix commits nothing; the
+    # pages it ticks off in the handoff are its progress.
+    if [ "$(ticked_lines)" -gt "$TICKED_BEFORE" ]; then
+      HANDOFF_ONLY_RUNS=0
+      printf '  the session committed nothing but ticked off more of the handoff; carrying on.\n'
+      continue
+    fi
     # A finding written into the handoff is progress too: a session out of room
     # records it for the next one to fix. Two such sessions in a row are not,
     # and neither is one that left work uncommitted.
@@ -869,6 +887,10 @@ SUMMARY
       printf 'stopping: the session changed nothing, so the next one would start from the same place.\n'
     elif [ -n "$LEFTOVER" ]; then
       printf 'stopping: the session rewrote the handoff but committed nothing.\n'
+    elif head -n 1 "$HANDOFF_PATH" | grep -qE '^DONE([[:space:]:]|$)'; then
+      # A clean pass finishes with nothing to commit. The DONE check at the top
+      # of the loop decides whether it ends the run.
+      continue
     elif [ "$HANDOFF_ONLY_RUNS" -eq 0 ]; then
       HANDOFF_ONLY_RUNS=1
       printf '  the session committed nothing but rewrote the handoff; carrying on.\n'

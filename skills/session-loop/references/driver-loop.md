@@ -62,6 +62,10 @@ Contents:
    of the handoff it started from, because a session walking a demo commits
    nothing and moves no card, and the record is gitignored. A record that a
    session names for the first time counts only from the session after it.
+   So did a session that marked more of the handoff's `- [ ]` lines `- [x]`,
+   because a review pass that finds nothing to fix commits nothing, and its
+   page list in the handoff is the only place its progress shows. A session
+   that commits nothing and writes `DONE` goes to the `DONE` check in step 2.
    So did a session that only rewrote the handoff, such as one that recorded
    a review finding it had no room left to fix. A second such session in a
    row stops the run, so rewriting the handoff cannot spin the loop.

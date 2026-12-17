@@ -208,6 +208,32 @@ case "${STUB_MODE:-commit}" in
       printf 'Continue the work.\nFinding %s: fix the off-by-one.\n' "$n" > HANDOFF.md
     fi
     ;;
+  handoffthendone)
+    # A clean pass: the first session finds nothing to fix and rewrites the
+    # handoff, and the second finds nothing either and says DONE. Neither
+    # commits. A third call is reached only by a driver that never stops.
+    n=$(( $(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
+    echo "$n" > "$STUB_COUNT_FILE"
+    case "$n" in
+      1) printf 'Continue the pass.\nPage 7 of 28 is clean.\n' > HANDOFF.md ;;
+      2) printf 'DONE: the pass made no fix\n' > HANDOFF.md ;;
+      *) printf 'BLOCKED: the driver never stopped.\nrest of handoff\n' > HANDOFF.md ;;
+    esac
+    ;;
+  tickonly)
+    # A pass that finds nothing to fix ticks one more page each call and
+    # commits nothing. The fourth call finishes.
+    n=$(( $(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
+    echo "$n" > "$STUB_COUNT_FILE"
+    if [ "$n" -ge 4 ]; then
+      printf 'DONE: the pass made no fix\n' > HANDOFF.md
+    else
+      { echo "Continue the pass."
+        for k in 1 2 3; do
+          if [ "$k" -le "$n" ]; then echo "- [x] page $k"; else echo "- [ ] page $k"; fi
+        done; } > HANDOFF.md
+    fi
+    ;;
   handoffdirty)
     n=$(( $(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
     echo "$n" > "$STUB_COUNT_FILE"
@@ -601,6 +627,20 @@ grep -q "two sessions in a row committed nothing and only rewrote the handoff" "
 check "the run that only rewrote the handoff twice is reported as such" 0 $?
 grep -q "changed nothing" "$ROOT/out.txt"
 check "the run that rewrote the handoff is not reported as changing nothing" 1 $?
+drop_fixture
+
+new_fixture
+export STUB_MODE=handoffthendone
+status="$(run_loop)"
+check "a clean pass that commits nothing and ends in DONE finishes the run" 0 "$status"
+check "the run stops after the session that said DONE" 2 "$(cat "$STUB_COUNT_FILE")"
+drop_fixture
+
+new_fixture
+export STUB_MODE=tickonly
+status="$(run_loop)"
+check "sessions that each tick another handoff checklist line do not stop the run" 0 "$status"
+check "every session of the ticking run ran" 4 "$(cat "$STUB_COUNT_FILE")"
 drop_fixture
 
 # --- a rewritten handoff is not progress when the session left its work

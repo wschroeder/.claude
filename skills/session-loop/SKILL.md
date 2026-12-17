@@ -133,10 +133,11 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py . --self
 2. Know that a PostToolUse hook in the operator's `~/.claude/settings.json` runs `session_budget.py --hook` on every tool call and exits 2 once a session passes the ceiling; the driver registers no hook of its own.
 3. Expect the driver to stop when the handoff says `DONE` and the reviewer holds nothing against the last commit. A `DONE` with findings outstanding goes back for another session, twice at most before the run stops for a person.
 4. Expect a `BLOCKED:` handoff with findings outstanding to go back with the session told to fix them and keep the question, twice at most, and not once the reviewer has found something in one file three reviews running; then the run stops on the question.
-5. Expect it to stop also on `BLOCKED:` with nothing outstanding, a dirty tree in the repository or in any `--also-watch` repository, a non-zero `claude` exit, a session that ended other than by finishing, a reported error, or unchanged code with no bd card changing status, and never on a count.
-6. Expect a usage limit to make it sleep until the reset the run summary names and retry the same iteration once, for the session and the reviewer alike. It stops on a limit only when it cannot read the reset time or the limit persists after the wait.
-7. Know that it reads the summary rather than the exit code, because `claude -p` exits 0 even when cut off, and compares tree hashes, in the repository and in each `--also-watch` repository, rather than commit ids, because an amend that changes no file still makes a new id.
-8. Run the loop only where write access to the repository already means trust, because the handoff file is executed as the next session's instructions with nobody reading it first.
+5. Expect it to stop also on `BLOCKED:` with nothing outstanding, a dirty tree in the repository or in any `--also-watch` repository, a non-zero `claude` exit, a session that ended other than by finishing, or a reported error. No iteration cap stops it.
+6. Expect a session that leaves the code unchanged to count as progress when it moves a bd card, adds to the walk record, or ticks more `- [x]` lines in the handoff, and to finish the run when it writes `DONE`. A session that only rewrites the handoff gets one more session, and the run stops on the second in a row.
+7. Expect a usage limit to make it sleep until the reset the run summary names and retry the same iteration once, for the session and the reviewer alike. It stops on a limit only when it cannot read the reset time or the limit persists after the wait.
+8. Know that it reads the summary rather than the exit code, because `claude -p` exits 0 even when cut off, and compares tree hashes, in the repository and in each `--also-watch` repository, rather than commit ids, because an amend that changes no file still makes a new id.
+9. Run the loop only where write access to the repository already means trust, because the handoff file is executed as the next session's instructions with nobody reading it first.
 
 Details, flags, and the permissions warning:
 [references/driver-loop.md](references/driver-loop.md).
