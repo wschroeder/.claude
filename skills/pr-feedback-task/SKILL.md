@@ -54,19 +54,13 @@ gh api graphql \
                             not a bounce; "in_progress" / "queued"
                             mean NOT READY>
 - Cursor Bugbot check_run: <status — "neutral", "skipping", "pending"
-                            mean NOT READY per the front-end project's
-                            CLAUDE.md; only "passed" or "Review
+                            mean NOT READY; only "passed" or "Review
                             skipped" count>
 - Human reviewers:         <submitted / requested / changes_requested>
 - Review threads:          <count: open / resolved / outdated>
 - Test/CI checks:          <CI checks, lint, etc. — informational only;
-                            per Linear feedback-first ordering, threads
-                            come first; test status does not gate
-                            evaluation>
-- Vercel checks:           ignored on both axes per Linear workflow
-- Browser validation
-   (front-end PRs only):   <screenshots attached to PR? per the
-                            front-end project's CLAUDE.md>
+                            threads come first; test status does not
+                            gate evaluation>
 ```
 
 **GO/NO-GO** (explicit, before continuing to the next section):
@@ -233,5 +227,5 @@ For each finding, output the disposition with its evidence:
 - Does not fix, commit, amend, push, or post a reply.
 - Does not raise, propose, or schedule an update to the PR. The operator
   chooses when to ship.
-- Does not assume CI green = ready. Per Linear workflow, threads are
-  the actionable signal; test status does not gate the evaluation.
+- Does not assume CI green = ready. Threads are the actionable signal;
+  test status does not gate the evaluation.
