@@ -120,7 +120,7 @@ An email carrying three asks, a PR body, a findings report, an in-repo README, o
 4. Check that every part in the output traces to a line in the dump; add the line or cut the part.
 5. Check that every line in the dump lands in a part or gets a one-line reason for being dropped.
 6. Check that nothing announces a count.
-7. Write the body, then the headings, then any opening summary, then the title, each from what the finished text actually says. Keep a tagline under a title to one short sentence that adds to the title and does not repeat it.
+7. Write the body, then the headings, then any opening summary, then the title, each from what the finished text actually says. Write a tagline under a title only when readers arrive at the page scanning for something, such as a news item or a reference page, and keep it to one short sentence that tells them whether the page is for them.
 8. Rename any heading that names something its own part's prose never mentions.
 9. Run the voice check, then answer each sentence rule in writing.
 

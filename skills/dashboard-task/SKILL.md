@@ -132,7 +132,7 @@ leaves out: what the data holds that this story drops
 
 ```
 # <the page headline>
-<the standfirst, one or two sentences>
+<the standfirst: one short sentence, or none>
 
 ## <block heading>            [group: <name from the derivation>]
 <the sentence this block asserts, in the reader's words not the data's>

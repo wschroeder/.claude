@@ -97,7 +97,7 @@
 4. Scan every built page for duplicate ids, missing images, broken links, and Markdown left unconverted.
 5. Make PDFs only after the operator is confident in the HTML.
 6. Make one PDF for the whole set, with a title page and a table of contents built from the HTML menu.
-7. Write the title page's tagline for the reader's organization, and leave out the name of the firm that wrote the runbook.
+7. Write the title page for the reader's organization, and leave out the name of the firm that wrote the runbook.
 
 ### Reviewing with the operator
 
