@@ -320,11 +320,7 @@ Data exposure
 ## Running it
 
 1. Resolve the scope and read everything in it, including untracked files.
-2. Use a sub-task to identify vulnerabilities, passing it the categories,
-   methodology, full diff, and the paths of the references Step 3 called for.
-3. For each candidate, launch a parallel sub-task to filter false positives,
-   passing it the hard exclusions and precedents above.
-4. Drop anything the filter scored below 8.
-
-5. For a small change, a handful of files with no auth, network, or database surface, do the analysis directly rather than spawning sub-tasks, and say that is what you did.
-6. Take the general rule on delegating, and the prompt contract for the cases where it pays, from `subagents`.
+2. Find the candidate vulnerabilities yourself, checking the full diff against the categories and the methodology, with the references Step 3 called for.
+3. Filter each candidate yourself against the hard exclusions and the precedents above, and score its confidence from 1 to 10.
+4. Drop anything scored below 8.
+5. Run both passes inline in this session, never in a sub-task or a subagent, whatever the size of the change.
