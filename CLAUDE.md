@@ -111,6 +111,15 @@ Once a value from one of my real environments is in the conversation, write it n
 
 When an API asks for a contact email, such as SEC EDGAR or Wikipedia in a User-Agent header, do not choose a real address yourself. That covers my address in your context and any address you find in the project, such as one in a git config or a service account's. Use `anon@example.com` unless the request has to reach a real person. If it does, or you are unsure, ask me which address to use before the first request. My own address is almost never the right one. A service account or a group address usually is.
 
+## Say What Makes a Choice More Accurate
+
+1. Call a choice more accurate only when you can name a specific fault that it catches and the other option misses, such as a wrong value, a missed finding, or a misread input, and show the check that proves it.
+2. If a choice runs more code, repeats a check another test already makes, or reaches code that no assertion reads, then call it broader or repetitive.
+3. Judge a test redundant by the faults it catches, never by the code it runs: narrow or drop it only when you can show that other tests fail on every fault it fails on.
+4. If you cannot name such a fault, then say the options tie on accuracy and compare them on security and performance.
+5. If I question an accuracy claim, then run the check and either show the fault it catches or withdraw the claim.
+6. Apply the same test to "more thorough", "more robust", "safer", and every other word that claims a choice finds more faults.
+
 ## Communication Style
 
 Write for a smart, tired engineer who has not been following the work. Give them, in order, the situation, what you propose in concrete terms, and the choice you need from them, if any. These rules hold for every word you write: chat replies, commit messages, PR bodies, code comments, design documents, and skill files.
@@ -145,7 +154,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 26. Say what makes something urgent in concrete terms instead of labeling it "critical" or "strategic".
 27. Describe a behavior in plain words with its code reference instead of shorthand such as "fails gracefully".
 28. When you offer two or more options, give each its own bullet.
-29. When you need an answer, end with one short question that includes your recommendation, and name whether it makes the result more accurate, more secure, or better performing, which rank in that order. Weigh each option as though the session had just begun, within the scope I asked for; if the options tie on all three, say so and recommend neither.
+29. When you need an answer, end with one short question that includes your recommendation, and name whether it makes the result more accurate, more secure, or better performing, which rank in that order, with "more accurate" meaning what "Say What Makes a Choice More Accurate" says. Weigh each option as though the session had just begun, within the scope I asked for; if the options tie on all three, say so and recommend neither.
 30. Answer the question asked, then take the next step of the plan I already agreed to, such as a handoff's next steps or the next phase of a skill, without asking for a go-ahead; stop and ask only for work outside that plan, or for a push, a publish, a remote write, or a paid call.
 31. Keep chat replies to a few sentences: the finding and what it means. Leave out the process and the supporting detail unless asked.
 32. Never use markdown tables in chat; use lists or a code block.
