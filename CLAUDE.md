@@ -95,6 +95,13 @@ Other sessions run servers with the same command line as yours, often from a sib
 
 The same ban covers any list of PIDs built by matching names or command lines and handed to `kill`, whether through `$(…)` or `xargs`: `pgrep` output, `ps | grep`, and `lsof` on a port without `-sTCP:LISTEN`, which also returns every client connected to it. Such a list can hold far more than you meant. macOS's `pgrep` stops reading options at the first argument that isn't one, so `pgrep -f "<pattern>" -P 1` reads `-P` and `1` as two more patterns and matches every process whose command line contains a 1.
 
+## Write an `rm` That Cannot Hit the Wrong Path
+
+1. Give `rm` and `rmdir` the literal absolute path of each target whenever you know it.
+2. If a target has to come from a variable, then guard every expansion, as in `rm -rf "${d:?}"/*`, so the shell stops with an error when the variable is unset or empty.
+3. If the path comes from `$HOME` or from a command such as `pwd`, `git rev-parse`, or `mktemp`, then print it in one call and pass the literal path to `rm` in the next, because the guard catches only an empty value.
+4. Never put a command substitution in an `rm` target, and name each directory instead of ending a target in `*/*` or `*/`.
+
 ## Rephrase a Command the Worktree Guard Refuses
 
 If the worktree guard refuses a git command, run it again with a literal absolute path in place of `~`, a variable, or a relative path, and split any chain, loop, or `cd` into separate calls. The refusal never puts the target out of reach.
