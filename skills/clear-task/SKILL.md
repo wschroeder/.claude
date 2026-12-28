@@ -1,6 +1,6 @@
 ---
 name: clear-task
-description: Produces a copy-paste continuation prompt for resuming work in a fresh chat after /clear. Works every handoff consideration through ordered sections without printing them, then writes the finished prompt to one file and ends the turn. Writes the sections from what the session already holds rather than re-probing for it. Works out whether a session-loop worker or the operator reads the prompt next, and writes it to HANDOFF.md only for a worker. For the operator it writes pending-handoff.md in the session's scratchpad and prints one short line, because the auto-clear mod runs /clear and submits the file. Carries the words typed after /clear-task into the prompt word for word, as the next session's first step. Use when wrapping up a session before clearing, writing a handoff or continuation prompt, or carrying in-flight work into a fresh chat — "hand this off", "I'm about to /clear", "write me a continuation prompt".
+description: Produces a copy-paste continuation prompt for resuming work in a fresh chat after /clear. Works every handoff consideration through ordered sections without printing them, then writes the finished prompt to one file and ends the turn. Works out whether a session-loop worker or the operator reads the prompt next, and writes it to HANDOFF.md only for a worker. For the operator it writes pending-handoff.md in the session's scratchpad and prints one short line, because the auto-clear mod runs /clear and submits the file. When the operator is in a conversation, opens the prompt with that conversation and the last exchange word for word, so the fresh session replies as if nothing had been cleared. Writes every handoff new and never patches an old one. Use when wrapping up a session before clearing, writing a handoff or continuation prompt, or carrying in-flight work into a fresh chat — "hand this off", "I'm about to /clear", "write me a continuation prompt".
 ---
 
 # clear-task — frontload the handoff, then emit the prompt
@@ -10,7 +10,8 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 3. For the operator, make the Write call the last thing in the turn, with no text before or after it and no printed block.
 4. Write every consideration into the sections first, and assemble the prompt from them last.
 5. If you find a missing consideration while writing the prompt, return to §12, add it to its section, and regenerate the prompt; never append to the prompt.
-6. Use no pronoun for a person, and never "you" or "I" for either party, in the sections or the block: name "the agent" or "the operator" every time, except inside a direct quotation.
+6. Write every handoff new, from what this session knows. Never start from an earlier handoff's text: do not copy its file, change it with Edit or `sed`, or run a script that loads it and replaces parts. Take from the opening prompt only what a rule below carries, and write it again in place, copying only quoted words exactly.
+7. Use no pronoun for a person, and never "you" or "I" for either party, in the sections or the block: name "the agent" or "the operator" every time, except inside a direct quotation.
 
 ## 0. Who reads this next (settle it before writing anything)
 
@@ -18,15 +19,17 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 2. Read the prompt this session opened with, and take the first case that applies:
    - If it carries the unattended-loop protocol, the words "You are one iteration of an unattended loop" and an instruction to write `HANDOFF.md` through this skill, a worker reads next.
    - If `session-loop` step 2 is seeding a repository with no handoff yet, or the operator asked for the file in their own words, a worker reads next.
+   - If the operator is in a conversation, as item 3 defines it, the operator reads next.
    - If the next steps need no answer from the operator, a worker reads next, and Stop writes the line that launches `session-loop`.
    - Otherwise, the operator reads next.
-3. Write one line naming the reader and what settled it:
+3. The operator is in a conversation when they typed something this session beyond a pasted or submitted handoff, and either their last message still needs a reply or the agent's last message is waiting on them, such as an answer, a proposal, or a demo step they are looking at. A message that only starts work, such as "continue", is not one once that work is under way.
+4. Write one line naming the reader and what settled it:
 
     reader: the operator — this session opened on a request they typed, and
     nothing in it carried the loop protocol
 
-4. Ask anything the operator must answer before the handoff, such as the reader or whether to hand off now, with AskUserQuestion, not in the response text.
-5. Never run `pgrep` to decide this.
+5. Ask anything the operator must answer before the handoff, such as the reader or whether to hand off now, with AskUserQuestion, not in the response text.
+6. Never run `pgrep` to decide this.
 
 ## 1. Objective
 
@@ -63,11 +66,11 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 4. Write a known failure in the current Jira issue's own work as needing a card cut by `spec-task`, placed in §8 ahead of new work, never as an inherited `hypothesis:`.
 5. Record a dead-end against the tool, call, or path that failed, never as a ban on the class of evidence it served, and name any other route to the same evidence. Carry an inherited dead-end about the repository's tools, such as a build, test, or tracker command, unless the project's CLAUDE.md already has it; drop one about an approach to work that is finished.
 6. Never record an unrun check as a decision, whatever it defers to; put it in §8 as a step with its command, or in §10 as a blocker naming what stops it.
-7. Put anything the operator approved, such as a design, a layout, or a scope, here in their terms with the time of approval, stated in full, never as a clause inside a §8 step.
+7. Put anything the operator approved, such as a design, a layout, or a scope, in the project's design document in their terms with the time of approval, and name the document in §9. Where the project has no design document, state it here in full while a step in §8 depends on it, never as a clause inside that step.
 8. When the operator says a card's work is applied, merged, or working, write `Decision (operator, <timestamp>, "<their words>")` naming each card it covers as accepted, and put nothing in §10 asking them to accept those cards.
 9. Label a decision "operator" only beside their own words, as `Decision (operator, <timestamp>, "<their words>")`. Label a choice the agent reached, even one they let stand, `Decision (Claude, <session>)` with its reason.
 10. For a carried-forward operator decision with no quote, search their turns for one, and relabel it as Claude's where none turns up.
-11. For every decision in the opening prompt that the rules below on documented, agent, and session decisions do not drop, do one of three things and say which in one line: carry it forward word for word (after the search above for an unquoted `operator` label); record it in the project's design documents and point to the file; or strike it, naming what replaced it or who withdrew it. A shorter restatement is none of the three.
+11. For every decision in the opening prompt that the rules below on documented, agent, and session decisions do not drop, do one of three things and say which in one line: record it in the project's design documents and point to the file, which is the first choice for any decision about the product; carry it forward while an open step depends on it, with the operator's quoted words exact; or strike it, naming what replaced it or who withdrew it.
 12. When an operator decision applied only to one mode or phase, such as rapid mode or one slice, write that scope beside its quote, and strike the decision once that mode or phase has ended.
 13. Where the project's design documents, spec, CLAUDE.md, or a card already have a decision, drop its line from the handoff, and list the document once in §9.
 14. Carry an inherited `Decision (Claude)` only while an open step, card, or question in §8 or §10 depends on it; otherwise drop it with no line.
@@ -101,14 +104,16 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 2. Give every step the command and the output it prints when the step is done.
 3. Where a review stopped part-way, name its notes file, per `quick-review` "Record each pass as it finishes", and say to resume from it.
 4. Make step 1 the operator's instruction for the next session, in their words, where §11 gives one; run nothing before it, no owed work, review, or re-measurement.
-5. If that instruction asks for a conversation, such as "let's discuss" or "wait for my feedback", make step 1 say where things stand and what is left, then stop and wait. List the work this session would have scheduled as what is left, file no cards for it first, and write under the list of open decisions: "Do not ask the operator about these until they reply to step 1."
-6. If §11 is a question that the response writing this handoff answers, make step 1 put that answer in front of the operator and wait, make their question the next session's subject ahead of any earlier objective, never write that it is answered, and quote any "not yet" or "hold off" inside it.
+5. If the operator is in a conversation, make step 1 continue it, and never a status report or a recap:
+   - Where the operator spoke last, step 1 is the reply to their message, with what the agent was about to say in it. Never write that a question is answered.
+   - Where the agent spoke last, step 1 is to show the operator that message again and wait.
+6. Put all other work after the conversation, under the line "Start none of these until the operator's thread is finished or they ask for one", and file no cards for it first.
 7. Never declare a stage of the work finished.
 8. Point a step that builds something the operator approved to that decision in §4, or the file holding it, without restating it.
 9. Where a skill handed off to this one, put the step it was on and what that step still owes right after the operator's instruction, in its words; if nothing said, write that nothing did.
-10. Where the session committed or holds uncommitted code, walk what `writing-code` and `build-cycle` owe: `comment_share.py` with a disposition for every block it lists, the list of meeting points with what the old code did at each, each property test step 2 calls for, the clause check in step 4a, and, after an accepted demo, the regression tests at the meeting points. Name `quick-review` and `security-review` only where PR prep has started or the operator asked for one. Record each as run with its output, or "not run", and make every "not run" a numbered step right after the operator's instruction.
+10. Where the session committed or holds uncommitted code, walk what `writing-code` and `build-cycle` owe: `comment_share.py` with a disposition for every block it lists, the list of meeting points with what the old code did at each, each property test step 2 calls for, the clause check in step 4a, and, after an accepted demo, the regression tests at the meeting points. Name `quick-review` and `security-review` only where PR prep has started or the operator asked for one. Record each as run with its output, or "not run", and make every "not run" a numbered step after the operator's request is finished and answered.
 11. Where the steps finish the slice's last task, make the last step "load `demo-task` and run it for the slice".
-12. Where a demo hands off before `demo-task` Section 4's ask, make the first step after the operator's instruction "go back to `demo-task` Section 3 and walk every step again", never "resume at Section 4"; if the walk used up data the demo needs, say to walk with another record or put new data in place.
+12. Where a demo hands off before `demo-task` Section 4's ask, write the step that `demo-task` Section 4 gives for a handoff, naming the walk step the operator was on and what was on their screen.
 13. Where the phase that owed work has ended, create its card before generating the prompt and name the card here instead of writing the work as a step; a question the operator has not been asked belongs in §10.
 14. Write no sentence about what the product can do without the command that showed it and what it printed; write closed cards, a passing suite, or a green gate instead.
 
@@ -131,16 +136,21 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 7. Keep here every question this session raised or announced for the operator that they have not seen, never as a card or under "Mentioned, not ours"; filing a card becomes an outcome only once the operator has seen it.
 8. If the operator says they do not care about an item, that it does not matter now, or that it waits for a later phase with nowhere named to track it, strike it: quote their words once with the time and drop it from every section. Never treat a "no" to one way of keeping it as a request to offer the next way.
 
-## 11. The operator's last words, verbatim
+## 11. The conversation, and the last exchange word for word
 
-1. Quote the operator's final turn before the clear exactly and in full, in a block quote with its timestamp.
+1. Quote the operator's final turn before the clear exactly and in full, in a block quote with its timestamp. Where the operator is in a conversation, quote the agent's last message to them in full too, in the order the two were sent, leaving out only its Evidence block. A "yes" is never quoted without the question it answered.
 2. Treat words typed after `/clear-task` as that final turn: quote them, and make them §8's first step.
 3. Write arguments a session passed when calling this skill itself into §8 as an instruction, and quote none of them here.
 4. With no typed text, take the turn before the invocation as the final turn.
 5. Quote it even where §5 and §8 already carry it.
 6. Where nobody typed anything this session beyond the pasted handoff, carry the last handoff's quote forward word for word with its original timestamp, and say it is inherited.
 7. Once a session has done what an inherited quote asked, strike it in one line naming what it did.
-8. Write `None` only where this session has no final turn and the opening prompt carried no quote, and then leave the heading out of the prompt in §13.
+8. Where the operator is in a conversation, write these before the exchange, so that the fresh session can carry on supporting it:
+   - What the operator and the agent are discussing, and what the operator wants from it.
+   - How it got here: each position the agent took, what the operator said to it in their words, and where it stands now. Name every proposal the operator turned down or doubted, so that it is not offered again.
+   - The findings still in play, each with its number, quote, or file, and where to look up the rest.
+9. Where an inherited conversation is still open, carry it under the item above, written new.
+10. Write `None` only where this session has no final turn and the opening prompt carried no quote, and then leave the heading out of the prompt in §13.
 
 ## 12. Completeness gate (the frontloading forcing function)
 
@@ -155,17 +165,18 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
    - What fact obvious right now would be invisible after /clear?
    - Which claim in §4 or §6 is an unmeasured explanation, untagged or riding on a neighbouring `verified`? Read every "because", "so", "due to", "caused by", and "which is why" in those sections, split each out, and mark it `hypothesis:`.
    - Which reference in §1–§11 names a line rather than a greppable identifier?
-   - Is §11 the operator's final turn word for word, or a shortened or tidied version?
+   - Is §11 the last exchange word for word, or a shortened or tidied version?
+   - If the operator is in a conversation, could the fresh chat write the next reply from §11 alone, without a recap, a re-investigation, or an idea the operator already turned down?
+   - Was any part of this handoff made by copying or patching an earlier one? Write that part again from what this session knows.
    - Did the invoking line carry words after `/clear-task`, does §11 quote them, and does the block carry them under its own heading?
    - Is §8's first step what §11 asks for? Move anything ahead of it behind it or into the list of what is left.
-   - If §11 is a question this response answers, does §8's first step put that answer in front of the operator and wait?
    - Does §10 list each `Decision (Claude)` in §4 that leaves something for the operator, or that sets behavior neither the acceptance criteria nor the interface rules, the app's existing pattern, or the CLAUDE.md design principles settle, and leave out each one those settle?
    - Is each question the operator never saw in §10, and none in a card or under "Mentioned, not ours"?
    - Which question in §10 lacks the source ranks searched beside it, or has an answer a published source gives?
    - Is each item the operator said they do not care about struck in their words, rather than turned into a new open question?
    - Does §1 name exactly one task with its issue id, and does every other issue id in §1–§11 appear under "Mentioned, not ours"?
    - Does the artifact match what §0 settled?
-   - Going through the opening prompt item by item, which decisions, directives, and questions have been carried, recorded, struck, or dropped under §4's rules for documented and agent decisions, and which dropped or shortened without one? Write the list out, comparing against the inherited text, not memory.
+   - Going through the opening prompt item by item, which decisions, directives, and questions have been carried, recorded, struck, or dropped under §4's rules for documented and agent decisions, and which dropped or shortened without one? Write the list out in your reasoning, comparing against the inherited text, not memory, and never build the new prompt from it.
    - Which line belongs to an earlier session's goal, state, or completed work, records a choice about the session itself, or quotes more output than the one line that proves it? Cut it.
    - Is the prompt longer than the one this session opened on? Name what grew, and run §2, §4, and §6's carry rules on it again.
    - Which term did a session coin that the operator never used? Define it plainly at its first appearance in the response and again in the block, or replace it with plain words.
@@ -178,7 +189,7 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 
 1. Assemble the file's text from §1–§11 in plain English for a fresh AI and the operator, per `~/.claude/CLAUDE.md` "Communication Style", without the code fence.
 2. Trace every line to a consideration above; if you reach for something not in §1–§11, stop, add it to its section, and regenerate the whole block.
-3. Use this shape:
+3. Use this shape. Where the operator is in a conversation, put the conversation block that follows it first in the file, in place of the "last words" block:
 
 ```
 We are continuing work on <the one task, and its issue id> — <definition of done>.
@@ -224,6 +235,30 @@ Open questions for you:
 <from §10, or "None">
 ```
 
+The conversation block:
+
+```
+The operator and the agent were in the middle of a conversation. Continue it:
+the first message is the next one in this conversation, with no status report,
+no recap, and no mention of the handoff. Load the skills that message needs,
+and start no other work first.
+
+What it is about:
+<from §11>
+
+How it got here:
+<from §11>
+
+Findings still in play:
+<from §11>
+
+The last exchange, word for word:
+<from §11, each message under "The agent:" or "The operator:">
+
+Next message:
+<§8 step 1: the reply to give, or "show the agent's message above and wait">
+```
+
 4. Use real values, not placeholders, and make the block self-contained; nothing follows it.
 
 ## Stop — the prompt is the terminal artifact
@@ -247,7 +282,7 @@ Open questions for you:
 
 1. It runs no /clear and starts no session; the auto-clear mod does that from `pending-handoff.md`, or the operator does it by hand.
 2. It begins none of the next steps.
-3. It writes, commits, pushes, and posts nothing except the file §0 calls for, the launch line Stop adds beside it, and the backlog card §8 requires for a finished phase's owed work, and takes no destructive action.
+3. It writes, commits, pushes, and posts nothing except the file §0 calls for, the launch line Stop adds beside it, the design document lines §4 requires, and the backlog card §8 requires for a finished phase's owed work, and takes no destructive action.
 4. It prints neither the sections nor the block for the operator; a late consideration is fixed by rewriting the file, never by a postscript.
 5. It takes no second turn after writing `HANDOFF.md`.
 6. It labels a claim with no backing §2 line `unverified`.
