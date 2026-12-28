@@ -1354,6 +1354,10 @@ def pending_handoff_path(transcript_path: str, session_id: str) -> str:
     return os.path.join(root, project, session_id, "scratchpad", "pending-handoff.md")
 
 
+# Calls that put something in front of the operator, usually just before the turn ends.
+SHOWS_THE_OPERATOR = {"SendUserFile", "PushNotification"}
+
+
 def hook_check(threshold: int) -> int:
     """The same answer as --self, but nobody had to decide to ask for it.
 
@@ -1381,7 +1385,7 @@ def hook_check(threshold: int) -> int:
     try:
         payload = json.loads(sys.stdin.read())
         path = payload.get("transcript_path")
-        if not path:
+        if not path or payload.get("tool_name") in SHOWS_THE_OPERATOR:
             return 0
         stats = session_stats(read_records(path))
     except (ValueError, TypeError, AttributeError, IOError, OSError):
@@ -1415,7 +1419,10 @@ def hook_check(threshold: int) -> int:
         "that says it is unfinished, then write the handoff through the "
         "clear-task skill. That point is a budget, not a limit, and the window "
         "has room left, so load the skill and write it properly rather "
-        "than by hand.\n"
+        "than by hand. One exception, outside an unattended loop: if all that is "
+        "left of this turn is a message that waits on the operator, such as a "
+        "demo or a question, send it, end the turn, and hand off only after "
+        "they reply.\n"
         % ("{:,}".format(stats.ctx_end), "{:,}".format(threshold)))
     session_id = payload.get("session_id") or os.path.basename(path)[: -len(".jsonl")]
     sys.stderr.write(

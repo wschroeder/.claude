@@ -15,21 +15,22 @@ description: Produces a copy-paste continuation prompt for resuming work in a fr
 
 ## 0. Who reads this next (settle it before writing anything)
 
-1. Decide whether a `session-loop` worker or the operator reads this prompt next: a worker gets `HANDOFF.md`, and the operator gets the block, written to `pending-handoff.md` (see "Stop").
-2. Read the prompt this session opened with, and take the first case that applies:
+1. Outside an unattended loop, if the agent's last message, or the one it is about to send, waits on the operator, such as a demo, a question, or a proposal, and they did not ask for a handoff, write none: send that message, end the turn, and hand off only after they reply, whatever the context number says.
+2. Decide whether a `session-loop` worker or the operator reads this prompt next: a worker gets `HANDOFF.md`, and the operator gets the block, written to `pending-handoff.md` (see "Stop").
+3. Read the prompt this session opened with, and take the first case that applies:
    - If it carries the unattended-loop protocol, the words "You are one iteration of an unattended loop" and an instruction to write `HANDOFF.md` through this skill, a worker reads next.
    - If `session-loop` step 2 is seeding a repository with no handoff yet, or the operator asked for the file in their own words, a worker reads next.
-   - If the operator is in a conversation, as item 3 defines it, the operator reads next.
+   - If the operator is in a conversation, as the next item defines it, the operator reads next.
    - If the next steps need no answer from the operator, a worker reads next, and Stop writes the line that launches `session-loop`.
    - Otherwise, the operator reads next.
-3. The operator is in a conversation when they typed something this session beyond a pasted or submitted handoff, and either their last message still needs a reply or the agent's last message is waiting on them, such as an answer, a proposal, or a demo step they are looking at. A message that only starts work, such as "continue", is not one once that work is under way.
-4. Write one line naming the reader and what settled it:
+4. The operator is in a conversation when they typed something this session beyond a pasted or submitted handoff, and either their last message still needs a reply or the agent's last message is waiting on them, such as an answer, a proposal, or a demo step they are looking at. A message that only starts work, such as "continue", is not one once that work is under way.
+5. Write one line naming the reader and what settled it:
 
     reader: the operator — this session opened on a request they typed, and
     nothing in it carried the loop protocol
 
-5. Ask anything the operator must answer before the handoff, such as the reader or whether to hand off now, with AskUserQuestion, not in the response text.
-6. Never run `pgrep` to decide this.
+6. Ask anything the operator must answer before the handoff, such as the reader or whether to hand off now, with AskUserQuestion, not in the response text.
+7. Never run `pgrep` to decide this.
 
 ## 1. Objective
 

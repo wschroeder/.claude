@@ -130,7 +130,7 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py . --self
 ## What the driver does, and what stops it
 
 1. Know that each iteration starts a fresh `claude -p` whose entire prompt is the handoff file, then decides from `git status`, `git log`, the handoff, and the run's JSON summary, never from a transcript.
-2. Know that a PostToolUse hook in the operator's `~/.claude/settings.json` runs `session_budget.py --hook` on every tool call and exits 2 once a session passes the ceiling; the driver registers no hook of its own.
+2. Know that a PostToolUse hook in the operator's `~/.claude/settings.json` runs `session_budget.py --hook` on every tool call and exits 2 once a session passes the ceiling, except after a call that sends the operator a file or a notification; the driver registers no hook of its own.
 3. Expect the driver to stop when the handoff says `DONE` and the reviewer holds nothing against the last commit. A `DONE` with findings outstanding goes back for another session, twice at most before the run stops for a person.
 4. Expect a `BLOCKED:` handoff with findings outstanding to go back with the session told to fix them and keep the question, twice at most, and not once the reviewer has found something in one file three reviews running; then the run stops on the question.
 5. Expect it to stop also on `BLOCKED:` with nothing outstanding, a dirty tree in the repository or in any `--also-watch` repository, a non-zero `claude` exit, a session that ended other than by finishing, or a reported error. No iteration cap stops it.
@@ -168,7 +168,7 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py . --self
 3. Read the line it prints, `<session>: turn N, context X of 170,000 — hand off` or `— keep going; R of room, and a handoff through clear-task measured about C`, where C is `HANDOFF_ALLOWANCE` in `session_budget.py`. The exit code stays 0 until the ceiling.
 4. On `keep going`, carry on here, because the next session pays about 104,000 tokens to read its way back.
 5. On `finish the step you are on`, finish it, write the handoff through `clear-task` yourself, and stop without starting another.
-6. On `hand off`, stop where you are: commit what you have with a subject saying it is unfinished, and write the handoff naming where in the cycle you stopped and what the work still owes. The next session amends that commit or builds on it.
+6. On `hand off`, stop where you are: commit what you have with a subject saying it is unfinished, and write the handoff naming where in the cycle you stopped and what the work still owes. The next session amends that commit or builds on it. Outside the loop, a message that waits on the operator comes first, as `clear-task` "Who reads this next" says.
 
 ### The other trigger: three failures of the same check
 

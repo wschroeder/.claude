@@ -163,7 +163,9 @@ line it prints nothing — anything it wrote
 would enter the context and be re-paid by every later turn. Over the line it
 exits 2 with one line on stderr naming the context, the ceiling, and the two
 steps that make this a handoff rather than an abort: commit what you have marked
-unfinished, then rewrite the handoff.
+unfinished, then rewrite the handoff. It stays silent after `SendUserFile` and
+`PushNotification`, because those put a demo in front of the operator, and a
+handoff there clears the demo before they see it.
 
 Three things about that shape were probed rather than assumed. Hooks do fire in
 headless `claude -p` runs. A hook writing to plain stdout is invisible to the
