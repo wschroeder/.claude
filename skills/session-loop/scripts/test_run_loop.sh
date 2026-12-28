@@ -515,7 +515,8 @@ new_other_repo() {
   git -C "$STUB_OTHER_REPO" commit -qm "initial"
 }
 
-run_loop() { ( cd "$REPO" && "$LOOP" "$REPO" "$@" ) > "$ROOT/out.txt" 2>&1; echo $?; }
+# The reviewer is off by default, so the cases about it need --eval.
+run_loop() { ( cd "$REPO" && "$LOOP" "$REPO" --eval "$@" ) > "$ROOT/out.txt" 2>&1; echo $?; }
 
 # --- a case that names no --logs still writes inside its own fixture ---
 #
@@ -1166,7 +1167,7 @@ drop_fixture
 # --- the ceiling is enforced by the operator's own hook, not a second one ---
 #
 # A PostToolUse hook reads a session's own transcript on every tool call, so the
-# ceiling holds even when the session never reaches one of the four points the
+# ceiling holds even when the session never reaches one of the three points the
 # contract names. That hook belongs to the operator's settings.json, where it
 # fires in every session on the machine. A driver registering a second one would
 # make every tool call inside a worker run the same check twice.
@@ -1420,17 +1421,25 @@ export STUB_ANSWER="FAIL
 # never ends. Without the timeout a counter that stops advancing does not fail
 # this test, it hangs the whole suite — measured, by mutating the increment to
 # a no-op and watching the run never come back.
-status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
+status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" --eval ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "an endless standoff stops rather than spinning" 1 "$status"
 case "$(cat "$ROOT/out.txt")" in *"needs a person"*) ok=0 ;; *) ok=1 ;; esac
 check "it says a person has to decide it" 0 "$ok"
 drop_fixture
 
-# --- the operator can move it or switch it off ---
+# --- the reviewer runs only when the operator turns it on ---
+new_fixture
+export STUB_MODE=blocked
+status="$( ( cd "$REPO" && "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
+check "a run with no reviewer option exits cleanly" 0 "$status"
+check "a run with no reviewer option runs its session" 1 "$(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0)"
+check "a run with no reviewer option runs no evaluator" 0 "$(cat "$STUB_EVAL_COUNT_FILE" 2>/dev/null || echo 0)"
+drop_fixture
+
 new_fixture
 export STUB_MODE=blocked
 export STUB_ANSWER="PASS"
-status="$(run_loop --eval-model opus)"
+status="$( ( cd "$REPO" && "$LOOP" "$REPO" --eval-model opus ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "--eval-model is accepted" 0 "$status"
 case "$(cat "$STUB_EVAL_ARGV_FILE")" in *"--model opus"*) ok=0 ;; *) ok=1 ;; esac
 check "--eval-model picks the model the evaluator runs on" 0 "$ok"
@@ -1474,7 +1483,7 @@ export STUB_ANSWER="FAIL
 - file.txt:1 — the docstring promises what the code does not do"
 # Under a wall clock, for the same reason the standoff bound is: a counter that
 # never advances hangs the suite instead of failing it.
-status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
+status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" --eval ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "findings on one file, iteration after iteration, stop the run" 1 "$status"
 # The count is in the assertion, not just the file: measured with the bound
 # mutated to 99, a run that stopped on the ninety-ninth round still satisfied
@@ -1494,7 +1503,7 @@ export STUB_ANSWER="FAIL
 - file@N@.txt:1 — the widget count is off by one
 - **Setup:** a widget list of two
 hypothesis: the count may be off elsewhere too"
-status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
+status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" --eval ) > "$ROOT/out.txt" 2>&1; echo $? )"
 grep -q "reviews all found something in" "$ROOT/out.txt"
 check "findings on a new file each round never stop the run as one file" 1 $?
 unset STUB_MODE STUB_RUNS STUB_ANSWER
@@ -1526,7 +1535,7 @@ new_fixture
 export STUB_MODE=commit
 export STUB_ANSWER="FAIL
 - *.txt:1 — a finding whose path reads as a pattern"
-status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" ) > "$ROOT/out.txt" 2>&1; echo $? )"
+status="$( ( cd "$REPO" && timeout 120 "$LOOP" "$REPO" --eval ) > "$ROOT/out.txt" 2>&1; echo $? )"
 check "a finding path carrying a glob still stops the run at the bound" 1 "$status"
 case "$(cat "$ROOT/out.txt")" in
   *"the last 3 reviews"*) ok=0 ;; *) ok=1 ;;

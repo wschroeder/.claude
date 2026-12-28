@@ -1,11 +1,11 @@
 ---
 name: writing-code
-description: Everything that holds around a code change in any language — probing an unfamiliar boundary before building on it, tracing every caller, comment, test and outside reference it reaches, comment discipline, naming over narration, error returns that match what callers destructure, keeping raw secrets out of logs, checking only the inputs real callers send, and the reviews the finished diff owes: quick-review always, security-review when the diff touches outside input, auth, the network, a shell, a query, a secret, or a dependency. Routes to the language skill when one exists, and carries references for PostgreSQL schema work and for user interfaces: controls that match how the app already does the same action, and help text that states facts only. Loaded by tdd-cycle before the test, and on its own whenever code, comments, or docstrings change, whenever anything a person reads on an app's screens changes, such as a label, help text, or a tooltip, even in a design document, or when a language has no skill of its own.
+description: Everything that holds around a code change in any language — probing an unfamiliar boundary before building on it, tracing every caller, comment, test and outside reference it reaches, comment discipline, naming, error returns that match what callers destructure, keeping raw secrets out of logs, checking only the inputs real callers send, using the running thing after each change, and which diffs owe security-review in PR prep: outside input, auth, the network, a shell, a query, a secret, or a dependency. Routes to the language skill when one exists, and carries references for PostgreSQL schema work and for user interfaces: controls that match how the app already does the same action, and help text that states facts only. Loaded by build-cycle before the first edit, and on its own whenever code, comments, or docstrings change, whenever anything a person reads on an app's screens changes, such as a label, help text, or a tooltip, even in a design document, or when a language has no skill of its own.
 ---
 
 ## Purpose
 
-1. Follow these conventions in every language; `tdd-cycle` drives the loop, and this skill governs what the code and its comments look like once the loop reaches Green.
+1. Follow these conventions in every language; `build-cycle` drives the loop, and this skill governs what the code and its comments look like.
 
 ## Load the language skill first, if there is one
 
@@ -55,7 +55,7 @@ description: Everything that holds around a code change in any language — prob
 4. Before you write `UNPROBED` for an outside service you may not call, run the client on your side of it: read what the installed CLI or SDK sends for that command, run its serializer or parser on a sample input, and name that check and what it showed in the `UNPROBED` line.
 5. If a probe is impractical, write `UNPROBED — <reason>`; if no boundary is crossed, write `EXEMPT — <reason>`.
 6. Never stage file reads, greps, or diffs under a "Probe" heading.
-7. Apply this rule to code no test drives too; `tdd-cycle` runs it as step 0 against the boundaries the test will touch. Detail and exemptions: `~/.claude/skills/tdd-cycle/references/probing.md`.
+7. `build-cycle` runs this rule as its step 0, together with a run of the old code at each place the change meets it. Detail and exemptions: `~/.claude/skills/build-cycle/references/probing.md`.
 
 ## Read a stored value instead of working it out again
 
@@ -78,6 +78,8 @@ Before writing or dispatching any change, one-line or large, grep for each of th
    queries, skill frontmatter that describe the old semantic. If the backend
    contract shifted, edit these too. Read the design document's section on the
    feature as well, because its prose describes behavior without naming the code.
+
+Put every existing function, stored value, screen, and job these greps find that the change touches or feeds on `build-cycle` step 0's list of meeting points.
 
 **Find out why the code is the way it is before you change it.**
 
@@ -155,21 +157,23 @@ python3 ~/.claude/skills/writing-code/scripts/comment_share.py
 4. **Above 10% in any one file, read that file's blocks a second time.** A file that is genuinely one tricky function with one paragraph of justification can sit above it and say so.
 5. Report the per-file numbers and each block's disposition when you report the change.
 
-## After the edit: the review sequence is owed
+## After the edit: use it now, review it in PR prep
 
-Any code change, however small, owes this review sequence before the commit decision arises, except the prose-only and text-only diffs named under "Then":
+1. If the change reaches something a person sees, clicks, or plays, run step 0 after every change you can see, and again before the demo; fix what it finds first.
+2. Leave `quick-review` and `security-review` for `pr-create-task`, which runs both over the whole branch, unless the operator asks for one sooner.
+3. Commit a finished piece of work without waiting for a review, under `git-commit`'s standing permission, and wait for the user's words before any push.
 
-0. If the change reaches something a person sees, clicks, or plays, run it
-   the way the project runs locally — a dev server, a scene in the game
-   engine's editor, a desktop build, a terminal app — and use it the way a
-   person would: open it, click, type, play, and watch what comes back. Do
-   this after every change you can see, not only once, and again before the
-   reviews; fix what it finds first. If `project-drive`
+The sequence:
+
+0. Run the changed thing the way the project runs locally — a dev server, a
+   scene in the game engine's editor, a desktop build, a terminal app — and use
+   it the way a person would: open it, click, type, play, and watch what comes
+   back. If `project-drive`
    appears in the available skills, load it for how to send this product
    real input. If nothing is listed, work it out and say in one line what
    you did.
-1. `quick-review` against the change.
-2. `security-review` against the change, when the diff touches any of these:
+1. In PR prep, `quick-review` against the whole branch.
+2. In PR prep, `security-review` against the whole branch, when the diff touches any of these:
    input from outside the program (a request, a file, the clipboard, a message,
    a command-line argument), authentication or authorization (a session, a token,
    or an OAuth, OIDC, SAML, or other sign-in route included), a network call or
@@ -178,19 +182,18 @@ Any code change, however small, owes this review sequence before the commit deci
    deserialization, or an added or changed dependency. When it touches none of
    them, say so in one line and skip it.
 
-Then:
+When a review runs:
 
 1. Run the reviews inline in this session, never in subagents, except the stages of a staged `quick-review` that its `details/stages.md` lets run in parallel; `subagents` carries the measurement.
-2. Present the findings to the user. Commit, and amend an unpushed commit, under `git-commit`'s standing permission, and wait for the user's words before any push.
-3. Handle the findings by `quick-review`'s "Re-review and the fix loop".
-4. **Prose-only diffs are exempt.** If no hunk anywhere in the diff is an executable change, only prose files (`*.md`, `*.txt`, `*.rst`) or comment-only hunks, skip the sequence; otherwise the whole diff is in scope.
+2. Present the findings to the user.
+3. In PR prep, handle the findings as `pr-create-task` says. In a review the operator asked for, handle them by `quick-review`'s "Re-review and the fix loop".
+4. **Prose-only diffs are exempt.** If no hunk anywhere in the diff is an executable change, only prose files (`*.md`, `*.txt`, `*.rst`) or comment-only hunks, skip both reviews; otherwise the whole diff is in scope.
 5. **A text-only diff gets only the parity check.** If every hunk changes only fixed text a person reads, such as a label, help text, or a message, and no hunk changes logic, a placeholder in a format string, a translation key, a regex, a query, or a name that code, styles, or tests select by, then run `quick-review`'s requirement check and its angle 9.9 (Whole-repo copies) in place of the full review, and skip `security-review`. Still do step 0 when a person sees the text.
-6. Name each hunk of a text-only diff in one line with why it is text only; if any hunk is not, the whole diff gets the full sequence.
-7. Before the diff is written, back every boundary claim it will encode with a probe REF from this session, under "Probe before you build" above.
+6. Name each hunk of a text-only diff in one line with why it is text only; if any hunk is not, the whole diff gets both reviews.
 
 ## What this skill does not cover
 
-- Test structure and the red-green-refactor loop: `tdd-cycle`.
-- What the review passes look for: `quick-review` and `security-review`; this skill says when they run.
+- The build loop, which tests a change owes, and how to write one: `build-cycle`.
+- What the review passes look for: `quick-review` and `security-review`; this skill says which diffs owe one, and `pr-create-task` runs them.
 - Commit and push authorization, and commit messages: `git-commit`.
 - Prose written to the user: Communication Style in the global `CLAUDE.md`.

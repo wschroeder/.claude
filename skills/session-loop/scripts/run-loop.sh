@@ -23,9 +23,10 @@
 #   --handoff FILE        handoff file, relative to REPO (default: HANDOFF.md)
 #   --handoff-at N        context at which a session hands off (default: 170000)
 #   --model NAME          model for each session (default: claude-opus-5-5)
-#   --eval-model NAME     model for the reviewer that reads each session's diff
+#   --eval                run a reviewer over each session's diff (default: off)
+#   --eval-model NAME     model for that reviewer; naming one turns it on
 #                         (default: claude-opus-5-5, at medium effort)
-#   --no-eval             do not run the reviewer between sessions
+#   --no-eval             leave the reviewer off
 #   --also-watch DIR      another repository the sessions work in; a changed
 #                         tree there counts as progress, the reviewer reads
 #                         its diff too, and uncommitted work there stops the
@@ -64,7 +65,7 @@ PERMISSION_MODE="bypassPermissions"
 # which would change the driver under a long run, so the full id is pinned.
 # Override with --model.
 MODEL="claude-opus-5-5"
-# After each iteration a second session reads the diff the first one just made,
+# Under --eval, a second session reads the diff each iteration just made,
 # with no memory of writing it and no tools to change it. The builder is the
 # worst-placed reader of its own work, and it was reading it at the fullest and
 # so most expensive part of its context.
@@ -81,7 +82,7 @@ EVAL_EFFORT="medium"
 # Exported rather than set in the hook settings, which the reviewer below is
 # launched without.
 export CLAUDE_CODE_PROMPT_CACHE_TTL="5m"
-EVAL=1
+EVAL=0
 WATCHED=()
 LOGS=""
 DRY_RUN=0
@@ -106,7 +107,8 @@ while [ $# -gt 0 ]; do
     --handoff)          need_value "$@"; HANDOFF="$2"; shift 2 ;;
     --handoff-at)       need_value "$@"; HANDOFF_AT="$2"; shift 2 ;;
     --model)            need_value "$@"; MODEL="$2"; shift 2 ;;
-    --eval-model)       need_value "$@"; EVAL_MODEL="$2"; shift 2 ;;
+    --eval-model)       need_value "$@"; EVAL_MODEL="$2"; EVAL=1; shift 2 ;;
+    --eval)             EVAL=1; shift ;;
     --no-eval)          EVAL=0; shift ;;
     --also-watch)       need_value "$@"; WATCHED+=("$2"); shift 2 ;;
     --permission-mode)  need_value "$@"; PERMISSION_MODE="$2"; shift 2 ;;
@@ -191,9 +193,8 @@ protocol() {
 You are one iteration of an unattended loop. Eight rules govern how you work.
 
 Load the skill the work matches before you start the work, not after. Code or a
-comment in any language loads writing-code; the test that opens a piece of work
-loads tdd-cycle; the reviews load quick-review, and security-review when
-writing-code says the diff needs one; the commit message loads git-commit. The
+comment in any language loads writing-code; building a piece of work loads
+build-cycle; the commit message loads git-commit. The
 handoff you were handed may name skills of its own, and that list is not the
 whole of it: it was written by a session that named the skills it happened to
 load, so a skill missing from it is not a skill the work does not need. Measured on the run that prompted this line: a session
@@ -215,9 +216,9 @@ look for a remote to work out whether pushing would matter. The operator handles
 that outside the loop, so there is nothing for you to decide and nothing to report about it
 either way — commit, and carry on as though the subject had not come up.
 
-Ask how full you are at four points: after each commit, before you start the
-reviews a piece of work owes, after the probing that opens one, and when a
-review hands back a finding, before you load any skill to fix it.
+Ask how full you are at three points: after each commit, after the probing that
+opens a piece of work, and when a reviewer between sessions hands you a
+finding, before you load any skill to fix it.
 
     python3 $BUDGET_SCRIPT --self --handoff-at $HANDOFF_AT
 
@@ -242,12 +243,13 @@ room", a session started a new task and ended 11,571 over the ceiling.
 
 On "hand off", stop where you are. You do not have to finish the piece of work
 first — inside this loop a commit records where you got to, and does not have to
-mean the work is finished and reviewed. Commit what you have with a subject that
+mean the work is finished. Commit what you have with a subject that
 says it is unfinished, then write $HANDOFF through the clear-task skill as the
 continuation prompt for the next fresh session: the same thing you would write
 for a person picking this up cold, and on top of that, exactly where in the
-cycle you stopped and what the piece of work still owes — the test that is
-written and failing, the reviews not yet run, what the probe showed. The next
+cycle you stopped and what the piece of work still owes — the clauses not yet
+met, the property test not yet written, what the probes showed and what the old
+code did at each place the change meets it. The next
 session amends that commit or builds on it.
 
 If that unfinished commit leaves code that still reads or calls something the
@@ -266,16 +268,12 @@ a new error does not. Commit what you have as unfinished and write $HANDOFF
 naming that command, its latest output, and each fix you already tried, so the
 next session does not spend its first turns repeating them.
 
-Stopping just before the reviews is a good place to stop rather than a lapse.
-Review turns cost the most where the context is fullest. A session reads its own
-diff for what it meant to write; a fresh session reads the same diff for what it
-says.
-
 This rule holds inside the loop and nowhere else. Outside it, a piece of work is
-finished and reviewed before it is committed, and nothing here changes that.
+finished before it is committed, and nothing here changes that.
 
-Run the reviews a piece of work owes yourself rather than handing them to a
-subagent. You will read every finding one returns and act on it, so the diff
+Do not run quick-review or security-review here unless the handoff quotes the
+operator asking for one: both run when the operator prepares a pull request. If
+it does ask, run the review yourself rather than handing it to a subagent. You will read every finding one returns and act on it, so the diff
 arrives in this context anyway and the subagent's reading of it is paid for
 twice. In the run that prompted this line, eight review subagents read more than
 the session that spawned them, and the session hit the usage limit before it
@@ -332,7 +330,7 @@ If you cannot proceed without a decision only the operator can make, commit what
 you have the same way — unfinished, and saying so — then make the first line of
 $HANDOFF read "BLOCKED: " followed by one sentence naming the decision, leave the
 rest of the file as it is, and stop. The loop will halt and wait for a person,
-unless the reviewer finds something in your last commit: then a session is
+unless a reviewer finds something in your last commit: then a session is
 handed that first, and the question waits until it is fixed.
 Commit first or your question is never read: the driver only looks at the first
 line of $HANDOFF at the start of an iteration, so a session that raises one
@@ -350,7 +348,7 @@ operator agrees to a slice's scope or to the stories inside it is not an
 ordering question and never yours to decide: where a template stops for
 their approval, stop there too and write the BLOCKED line above.
 
-When the card you just moved was the slice's last, follow tdd-cycle step 4d and
+When the card you just moved was the slice's last, follow build-cycle step 4d and
 invoke demo-task, whatever the handoff's next steps say. demo-task writes the
 BLOCKED line itself once its demo exists and has been walked. Never write
 BLOCKED only to ask for a demo: the supervisor then has nothing to show the
@@ -1152,13 +1150,11 @@ it is not a blocked handoff.
 Apply quick-review's \"Real-input gate\" to each one: if nobody produces the
 input that triggers it, write it into the handoff as a Note and carry on.
 
-Fix each one you act on the way you build any change: through tdd-cycle, so its
-reviews run before the commit. A fix that changes only what a screen shows skips
-the test, as tdd-cycle's \"A screen-only card skips the test\" says, and still
-gets the reviews.
+Fix each one you act on the way you build any change: through build-cycle, and
+run quick-review and security-review on none of them.
 
 Each finding names one place, never the whole problem. Before you fix it, do
-what tdd-cycle's \"A review finding is one place\" says: reproduce it, name the
+what build-cycle's \"A review finding is one place\" says: reproduce it, name the
 mechanism, grep for every other place the mechanism occurs, and fix or rule out
 each hit in the same commit. A list of other places on the finding's line is the
 reviewer's guess; run your own grep.

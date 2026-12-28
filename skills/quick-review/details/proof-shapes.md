@@ -4,16 +4,20 @@
 Assertion strength /   Never cite a mutation an earlier session says it ran.
 test coverage          If `project-mutation-testing` appears in the available
                        skills, load it now and follow it where it differs.
-                       OUTSIDE THE WHOLE-BRANCH REVIEW BEFORE A PULL REQUEST,
-                       such as the review after each card: run no mutations.
-                       For each clause of each acceptance criterion, quote the
-                       clause and the assertion that pins its value. A clause
-                       whose test asserts only that something happened, not
-                       the value, the bound, or the member it names, is a
-                       FINDING.
+                       Check only code that owes a test under `build-cycle`
+                       "Which tests a change owes": code a property test
+                       covers, and code at a meeting point. A clause with no
+                       test owed takes its evidence from the requirement
+                       check, and its missing test is never a finding.
+                       IN A REVIEW THE OPERATOR ASKED FOR OUTSIDE PR PREP: run
+                       no mutations. Quote each kept test's title and the
+                       assertion that pins its value. A test that asserts only
+                       that something happened, not the value, the bound, or
+                       the member its title names, is a FINDING.
                        IN THE WHOLE-BRANCH REVIEW: MUTATIONS THIS REVIEW RAN.
                        1. List the candidate mutations from the items below,
-                          on changed lines only, at most one per line.
+                          on changed lines that owe a test only, at most one
+                          per line.
                        2. Pick at most ten at random (shuf -n 10), and say
                           how many candidates you picked from.
                        3. Run each one, one at a time, against only the test
@@ -27,7 +31,7 @@ test coverage          If `project-mutation-testing` appears in the available
                           check that refuses the same input. Never write
                           "equivalent" without that quoted line.
                        Candidate items:
-                       - each clause of each acceptance criterion: each
+                       - each clause a kept test covers: each
                          bound, count, quantifier, and condition ("ten or
                          fewer", "every", "none covering"), and each member
                          of a list a condition names; a bound over a random

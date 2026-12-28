@@ -27,9 +27,8 @@ git diff origin/<base>..HEAD --stat          # surface area
 - Commits:        <list — each is a section of the PR; is the stack the
                    shape you mean to ship, or does it need a reorder/split
                    first?>
-- Tests:          <"not run: the rebase brought in no commits", or the
-                   runners the project's CI skips on a pull request,
-                   green at the rebased head; a spec that cannot run here
+- Tests:          <the full suite's counts and the tree it ran on, every
+                   runner included; a spec that cannot run here
                    is named and marked UNTESTED, and so is each line a
                    rebase resolution added that no test failed without —
                    a PRECONDITION recorded here, NOT a PR-body section>
@@ -57,22 +56,20 @@ git diff origin/<base>..HEAD --stat          # surface area
 18. Then remove the added line, run its tests, and put it back; if no test fails, say so in that commit's message.
 19. If the rebase brought in commits, list the files the branch adds with `git diff --name-only --diff-filter=A origin/<base> HEAD`, and for each directory that holds numbered files, such as migrations, list the base's copy with `git ls-tree --name-only origin/<base> <dir>/`.
 20. If a branch file and a base file start with the same number, renumber the branch's file after the base's highest, in the commit that adds it, and run the migration tool the deploy uses over the directory, because git shows no conflict there but the tool refuses the directory.
-21. If the rebase brought in no commits, run no tests: TDD already ran them against this base.
-22. If it brought some in, read the project's CI workflow for the runners it runs on a pull request and leave those to CI's check on the draft PR.
-23. Run every other runner against the rebased head, usually the browser tests, or at least every browser spec the branch adds or edits.
-24. If the project has no CI on pull requests, run every runner.
+21. Run the full suite at the rebased head, unless its last full run was on the same tree: compare `git rev-parse HEAD^{tree}` with the tree that run recorded.
+22. Count every runner the project has as part of the full suite, the browser tests and the ones CI also runs included.
+23. If a test fails, stop PR prep and invoke `spec-task` with the failure, as for a review finding below.
+24. If a runner cannot run here, name it and mark it UNTESTED.
 25. **Then collect every check owed.** List each check that a review's notes, the handoff, or the spec named, and find its result at the branch tip. Run each one that lacks a result. If this session cannot run one, then stop PR prep and raise it to the operator as a blocker, naming the command and what stops it.
-26. **Then review the whole branch.** Run `quick-review` and then `security-review` over `origin/<base>..HEAD`, and record the tip they read (`git rev-parse HEAD`).
+26. **Then review the whole branch.** Run `quick-review` and then `security-review` over `origin/<base>..HEAD`, and record the tip they read (`git rev-parse HEAD`). These are the first reviews the branch gets, so read it commit by commit with `git show <sha>` first, then walk every pass over the whole.
 27. Fix nothing here: a finding of any size ends PR prep. Finish every pass of `quick-review` and all of `security-review` first, even after the first finding, then invoke `spec-task` in the same turn with every finding and the reviewed tip; a review we run ourselves never starts `retro-task`.
 28. Let the fixes come back through `spec-task`, build, and demo like any other work, and run PR prep again only when the operator asks for it.
 29. On a later run, re-walk every pass on the code that changed since the tip the last run reviewed, `git diff <that tip> HEAD`, and reuse the earlier run's named artifacts only for code that has not changed.
 
 **GO/NO-GO:**
 - **GO** if the working tree holds only intended changes, the branch sits
-  on the latest base, every runner the rebase calls for above is green at
-  the rebased head, every check owed has a result at the tip, the stack
-  is one commit per claim,
-  and the last review round found nothing.
+  on the latest base, the full suite is green at the rebased head, every check
+  owed has a result at the tip, the stack is one commit per claim, and the last review round found nothing.
 - **NO-GO** if junk is staged or the stack isn't the shape you mean to
   ship — fix that first, here. A review finding is not a NO-GO to fix here:
   it ends PR prep, as above.

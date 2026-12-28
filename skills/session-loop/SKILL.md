@@ -6,7 +6,7 @@ description: Runs a long build as a series of fresh Claude Code sessions instead
 # session-loop — run the work as a series of fresh sessions
 
 1. Run the work as a series of fresh sessions that carry a written handoff instead of a transcript.
-2. Let each session run until its context reaches 170,000, checking itself at the four points under "Shaping a session", and hand off then, not after one piece of work.
+2. Let each session run until its context reaches 170,000, checking itself at the three points under "Shaping a session", and hand off then, not after one piece of work.
 3. Hand off also after three consecutive failures of the same check, whatever the context number says.
 4. Treat 170,000 as a safety rail the operator sets, never as a cost knob to tune.
 
@@ -83,8 +83,8 @@ bash ~/.claude/skills/session-loop/scripts/run-loop.sh <repo>
 ```
 
 4. Pass `--handoff-at` only to move the 170,000 line.
-5. Move the between-iteration reviewer with `--eval-model`, or turn it off with `--no-eval`. It runs on `claude-opus-5-5` at medium effort over the diff each session committed, skips a session whose diff changes only documents and comment lines, answers PASS or findings, puts its findings in front of the next session's handoff, and stops the run after three rounds running on the same file.
-6. If the sessions also commit in another repository, such as a library the project installs, pass `--also-watch <dir>` once for each such repository, so a changed tree there counts as progress and the reviewer reads that repository's diff too.
+5. Leave the between-iteration reviewer off, its default, unless the operator asks for it. Turn it on with `--eval`, or with `--eval-model <name>` to pick its model. It runs on `claude-opus-5-5` at medium effort over the diff each session committed, skips a session whose diff changes only documents and comment lines, answers PASS or findings, puts its findings in front of the next session's handoff, and stops the run after three rounds running on the same file.
+6. If the sessions also commit in another repository, such as a library the project installs, pass `--also-watch <dir>` once for each such repository, so a changed tree there counts as progress and the reviewer, when it is on, reads that repository's diff too.
 
 ### 7. When it stops, report what happened
 
@@ -96,13 +96,13 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py <repo> --since <
 ```
 
 2. If the stopped session produced a demo to look at, such as a page, a render, or a PDF, send it with SendUserFile. Paste the steps of a demo-steps file into your message and do not send the file.
-3. If the driver's last line says the reviewer found something, read the file and fix each finding through `tdd-cycle` before you write any demo ask, because nothing in the loop reads the final iteration's findings. Put a finding you judge not worth fixing in the report with the reason.
+3. If the driver's last line says the reviewer found something, read the file and fix each finding through `build-cycle` before you write any demo ask, because nothing in the loop reads the final iteration's findings. Put a finding you judge not worth fixing in the report with the reason.
 4. Say what landed, where each session handed off (the `ctx_end` column), and why the loop stopped.
 5. If it stopped on `DONE`, say the work is complete.
 6. If it stopped on `BLOCKED:` or on one of the driver's own rules, such as sessions that commit nothing or the same finding three times, read the first line of `HANDOFF.md` against step 4, pick the next step yourself, and hand off through `clear-task` without asking. Put only a demo approval or a question about the product to the operator, and offer to resume.
 7. Read the handoff's "Open questions for you", and decide each question that is yours. Search published sources for each other one in `spec-task` Section 3's search order, write each answer a source gives into the design document with its link, and carry into the ask, the demo ask included, only each question whose search found no guidance, naming the ranks searched.
 8. If that question asks for a demo, load `demo-task` and enter it at Section 3, not Section 4. Start the demo server first with the command the demo file's steps name.
-9. If the worker's walk record names the commit at HEAD, open its captures with Read and check each after-capture against its step; walk every step yourself, capturing as you go, only when HEAD has moved since that walk. Then apply demo-task Section 3's newcomer rule to every capture, and fix what fails through `tdd-cycle` and walk again. Do all of this before Section 4 composes the ask.
+9. If the worker's walk record names the commit at HEAD, open its captures with Read and check each after-capture against its step; walk every step yourself, capturing as you go, only when HEAD has moved since that walk. Then apply demo-task Section 3's newcomer rule to every capture, and fix what fails through `build-cycle` and walk again. Do all of this before Section 4 composes the ask.
 10. After a walk, reset the demo's data, start the server again, and leave it running for the operator, as demo-task Section 3 says.
 11. Open the ask with the phase line, directly above the question, or close the report with it where nothing needs deciding: the three phases in order, with the one the loop stopped in capitalized.
 
@@ -152,13 +152,13 @@ Details, flags, and the permissions warning:
 3. Delegate when the agent's context replaces one you would otherwise have paid: research against sources you will never open, wide searches where only the answer matters, and independent checking of a list of claims.
 4. Match the model to the task: Haiku for wide or mechanical passes where only the answer matters, Sonnet for judgment you will not re-read yourself, and the driver model for the reasoning you hold in this session. If the choice is close, take the more capable model.
 5. Do not delegate work you will review, such as a change you then read line by line.
-6. Run `quick-review` and `security-review` yourself, never in subagents, except the stages of a staged `quick-review` that its `details/stages.md` lets run in parallel; the loop contract names them outright because a worker never sees this file.
+6. Leave `quick-review` and `security-review` to PR prep. If the operator asks for one sooner, run it yourself, never in subagents, except the stages of a staged `quick-review` that its `details/stages.md` lets run in parallel; the loop contract says so outright because a worker never sees this file.
 7. Below about 100,000 context, delegate nothing; the band where delegating wins opens around 130,000, and that is never a reason to hand off early.
 8. Take the standing exception for investigation, and what a delegation prompt must carry, from `subagents`; the context bands here hold only at the loop's 170,000 ceiling.
 
 ## Shaping a session
 
-1. Ask how full you are at four points: after each commit, before starting the reviews a piece of work owes, after the probing that opens one, and when a review hands back a finding, before you load any skill to fix it:
+1. Ask how full you are at three points: after each commit, after the probing that opens a piece of work, and when a reviewer between sessions hands you a finding, before you load any skill to fix it:
 
 ```bash
 python3 ~/.claude/skills/session-loop/scripts/session_budget.py . --self
@@ -175,11 +175,10 @@ python3 ~/.claude/skills/session-loop/scripts/session_budget.py . --self
 1. Hand off after a single command, such as the same test, build, or query, fails a third time after two attempts to fix it, whatever the context number says.
 2. Start the count over when a different command fails, but not when the same command fails with a new error.
 3. Commit what you have with a subject saying it is unfinished, and write the handoff naming the command, its latest output, and each fix already tried.
-4. Ask most of all just before the reviews, because review turns cost the most where the context is fullest and a fresh session reads the diff better.
-5. Apply this loop rule only inside the loop; outside it, finish and review a piece of work before you commit it.
-6. Front-load the expensive reading, such as design documents, the code you are matching, and the measurements the work must hit, while the context is small, and read each once.
-7. Put a measurement into the record once, not into the conversation three times.
-8. Wait in one blocking call with a timeout, never by looking repeatedly.
+4. Apply this loop rule only inside the loop; outside it, finish a piece of work before you commit it.
+5. Front-load the expensive reading, such as design documents, the code you are matching, and the measurements the work must hit, while the context is small, and read each once.
+6. Put a measurement into the record once, not into the conversation three times.
+7. Wait in one blocking call with a timeout, never by looking repeatedly.
 
 ## Measuring
 

@@ -127,7 +127,7 @@ mix compile --warnings-as-errors
 
 ## Testing
 
-1. Let `tdd-cycle` drive the loop; these rules govern what the tests themselves look like.
+1. Let `build-cycle` decide which tests to write; these rules govern what the tests themselves look like.
 
 ### Structure
 

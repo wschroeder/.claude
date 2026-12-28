@@ -93,7 +93,7 @@ review -> RETRO -> spec
 2. If the mechanism line is empty, mark the record `hypothesis:` in those words.
 3. Do not stop at matching this run's trouble to a shape seen before; find the mechanism in this instance.
 4. Check for two mechanisms by name: a rule stated far from the output it governs does not reach that output, and where two instructions cover the same moment the nearer one wins unless precedence is stated.
-5. For each finding that a review caught and the build's own reviews let through, write one more record:
+5. For each finding that a review caught and our own reviews in PR prep let through, write one more record:
 
     review finding: <one line>
     angle:          <the angle in `quick-review` or `security-review` that

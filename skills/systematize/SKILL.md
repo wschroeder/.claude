@@ -138,7 +138,7 @@ find ~/.claude/plugins -maxdepth 8 -ipath "*<skill>*" -name SKILL.md 2>/dev/null
 > listed, do the step by hand and say so in one line.
 
 2. Fill the slot with a project skill of that name under `<repo>/.claude/skills/`.
-3. Use `tdd-cycle` step 0 and `project-probe` as the model.
+3. Use `build-cycle` step 0 and `project-probe` as the model.
 
 ## Updating a skill
 

@@ -176,7 +176,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 | Git commits, pushing, branching, drafting commit messages | `git-commit` |
 | Preparing a branch for a pull request (rebase, fold to one commit per feature, review until clean), opening a pull request, writing a PR body or description, `gh pr create` | `pr-create-task` |
 | Quick code review, review changes, review diffs | `quick-review` |
-| TDD, test-driven development, code, fix, implement, continue implementing, closing a bead once the work is done | `tdd-cycle` |
+| Building or fixing something in code: code, fix, implement, continue implementing; deciding whether a change needs a test; closing a bead once the work is done | `build-cycle` |
 | Starting the run that builds a slice whose cards already exist, running work unattended, or "keep going until it's done" | `session-loop` |
 | Writing, changing, or deleting code in any language; code comments, docstrings, doc-comments; any change to what a person sees or reads on an app's screens, including labels, help, and tooltip text, even where that text sits in a design document | `writing-code` |
 | Making a page work on both a phone and a desktop; CSS breakpoints, fluid type, viewport units, media or container queries, mobile layout | `responsive-design` |
@@ -194,15 +194,22 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 
 A machine may add rows through `CLAUDE-private.md`.
 
-Always use TDD principles for code additions, changes, and deletions, with two
-exceptions. While the operator has the rapid mode in `demo-task` on, they have
-chosen speed over rigor for the tweaks they are trying, and the tests get
-written once they approve rather than before the change. A change that alters
-only what a screen shows, such as its markup, styles, wording, or images, gets
-no test at all: build it, look at it in the browser, and demo it, as
-`tdd-cycle`'s "A screen-only card skips the test" says. A change that also
-reaches what the app stores, what it computes, or which route or permission
-serves a page keeps its tests.
+Build every code change by probing, building, and demoing, as `build-cycle` says:
+
+1. Before you build, list each place where the new code meets old code, run the
+   old code there, and record what it does now.
+2. In the demo, walk the new feature, then each old feature on that list.
+3. After I accept the demo, write regression tests at those meeting points only,
+   running the real old and new code together with neither side mocked.
+4. Write property tests where the code has a law to check, such as parsing, a
+   round trip, or complex math. When one fails, check the property against the
+   spec before you change the code.
+5. Write no other test unless I ask for one. A change that alters only what a
+   screen shows, such as its markup, styles, wording, or images, gets no test at
+   all.
+6. Run the existing suite before each demo and each pull request.
+7. Run `quick-review` and `security-review` when you prepare a pull request, or
+   when I ask for one, and at no other time.
 
 When you edit a test, run the files you edited before you call the work done.
 This holds for every kind of test, including a kind you were told not to run

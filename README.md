@@ -30,7 +30,7 @@ chain to its end rather than stopping at the first plausible file.
 What used to sit between them has moved out. Everything that only applies while
 code is being changed now lives in the skill that is already loaded at that
 moment: `writing-code` holds probing an unfamiliar boundary, tracing what a
-change reaches, and the review sequence a diff owes; `quick-review` holds the
+change reaches, and which diffs owe a security review; `quick-review` holds the
 bar a fix has to clear and the loop that runs until both reviews come back
 clean; `git-commit` holds the authorization each destructive action needs on its
 own; `subagents` holds whether to hand work to an agent and what its prompt must
@@ -53,12 +53,14 @@ no error, so a fresh clone runs fine without either of them.
 
 ### Writing code
 
-- **`tdd-cycle`** Probes an unfamiliar boundary for real output, then red, green,
-  refactor against what it measured. Loads `writing-code` before the test.
+- **`build-cycle`** Runs the old code wherever a change will meet it and records
+  what it does, probes unfamiliar boundaries, builds the minimal change, and hands
+  the slice to a demo. Asks for property tests where the code has a law to check,
+  and for regression tests where new code meets old, once the demo is accepted.
 
 - **`writing-code`** Everything that holds around a code change in any language:
   probing an unfamiliar boundary first, tracing what the change reaches, comment
-  discipline and naming while writing it, and the review sequence the diff owes
+  discipline and naming while writing it, and using the running thing
   afterwards. Hands off to a language skill where one exists.
 
 - **`elixir-development`** Elixir, Ecto and Phoenix conventions no compiler
@@ -81,15 +83,16 @@ no error, so a fresh clone runs fine without either of them.
   amend and push — each destructive action needs its own approval, and an
   approval from earlier in the session is not one.
 
-- **`pr-create-task`** Opens a pull request with a body saying what the diff
-  cannot show, and stops before the push.
+- **`pr-create-task`** Runs the full suite, `quick-review`, and `security-review`
+  over the whole branch, writes a body saying what the diff cannot show, and stops
+  before the push.
 
 - **`pr-feedback-task`** Waits for the review bots, inventories every thread, and
   weighs each one before code moves. Hands the accepted ones to
   `pr-respond-task`.
 
-- **`pr-respond-task`** Gives every accepted finding a probe, a failing test and
-  a fix, then runs `quick-review` and `security-review` over the combined diff.
+- **`pr-respond-task`** Answers each review thread and pushes the fixes back to
+  the open pull request, once each fix has been built, demoed, and reviewed.
 
 ### Long jobs
 
@@ -127,10 +130,10 @@ right skill every time. That was true of placeholder rows and is wrong about the
 table as it stands.
 
 The rows are concrete now, and one of them is load-bearing: the rule that
-editing code loads `writing-code` is what makes the review sequence fire at all,
-because a skill cannot instruct you to load it. Once the standing instructions
+editing code loads `writing-code` is what makes the probe fire at all, because a
+skill cannot instruct you to load it. Once the standing instructions
 stopped restating what the skills say, the routing row became the thing that
-reaches them. Deleting the table would silently switch the review off.
+reaches them. Deleting the table would silently switch the probe off.
 
 Descriptions still do most of the work, and a row is only worth adding where
 something has to happen before the first tool call.

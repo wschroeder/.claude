@@ -56,7 +56,7 @@ description: Fast single-agent code review in nine structured angle passes, each
    - **N/A:** the angle is not live in this diff, with one line of why.
    - **`hypothesis:`:** a suspected problem you could not produce the artifact for, flagged and labeled.
 3. Never use "carried" from an earlier session as a disposition: a whole-branch review checks each angle again against HEAD. Cite an earlier session's artifact only when you name it and show the code it covered has not changed since, and only for the functions it names.
-4. Check assertion strength as [details/proof-shapes.md](details/proof-shapes.md) "Assertion strength" says: by reading each clause against its assertion in the review after a card, and with at most ten mutations sampled at random from the changed lines in the whole-branch review before a pull request. If `project-mutation-testing` appears in the available skills, load it before either check or any other mutation this skill names, such as in 5.5 and 7.23, and follow it where it differs.
+4. Check assertion strength as [details/proof-shapes.md](details/proof-shapes.md) "Assertion strength" says: with at most ten mutations sampled at random in the whole-branch review before a pull request, and by reading each kept test against its assertion in any other review the operator asks for. Check only code that owes a test under `build-cycle` "Which tests a change owes". If `project-mutation-testing` appears in the available skills, load it before either check or any other mutation this skill names, such as in 5.5 and 7.23, and follow it where it differs.
 
 ### The demonstrate-line — what owes an artifact even on a CLEAN bill
 
@@ -87,7 +87,7 @@ description: Fast single-agent code review in nine structured angle passes, each
 | parses a format from outside (a file, a model's reply, a third-party payload) or takes input from outside the process | [details/outside-formats.md](details/outside-formats.md) |
 | adds a migration, changes deploy or job configuration, or changes a value a cache or a scheduled job reads | [details/deploy.md](details/deploy.md) |
 | changes markup, a browser event handler, or text a person reads on a screen | [details/markup.md](details/markup.md) |
-| adds, changes, or deletes a test | [details/tests.md](details/tests.md) |
+| adds, changes, or deletes a test, or adds code that owes one under `build-cycle` "Which tests a change owes" | [details/tests.md](details/tests.md) |
 | touches a `.ts`, `.tsx`, `.js`, or `.jsx` file | [details/language-typescript.md](details/language-typescript.md) |
 | touches a `.ex` or `.exs` file | [details/language-elixir.md](details/language-elixir.md) |
 
@@ -156,7 +156,7 @@ description: Fast single-agent code review in nine structured angle passes, each
                                           lock, constraint, or transaction ordering
                                           each pair; nothing between them → finding;
                                           a sibling that locks where this path does
-                                          not → finding; one test per pair
+                                          not → finding; one run per pair
                                           proof: hold the other writer open (pg_sleep),
                                           run this one, show the outcome
                                           reading the SQL, "one statement", or a
@@ -364,13 +364,14 @@ description: Fast single-agent code review in nine structured angle passes, each
 
 ## Pass 7 — Test coverage
 
-1. Identify behaviors lacking test coverage, and read the full test diff before claiming a gap, finishing any truncated read first.
+1. Read `build-cycle` "Which tests a change owes" now, and make a missing test a finding only where it calls for one: a property test, or a regression test at a meeting point whose demo the operator accepted. Read the full test diff before claiming a gap, finishing any truncated read first.
 2. Require tests to assert outcomes, not implementation; an assertion on a mock's call history proves only that a path ran. Give a change to how a screen is put together a demo, not a coverage finding.
-3. If the operator asked for few tests and a test of what a write path stores is missing, then file a Flag quoting the operator's words, never a Note.
-4. For every finding in passes 1-5, ask whether a test would catch it; if none would, then the missing test is the finding.
+3. If a test that `build-cycle` calls for is missing because the operator asked for few tests, then file a Flag quoting the operator's words, never a Note.
+4. For every finding in passes 1-5, ask whether a test that `build-cycle` calls for would have caught it; if one would and the branch lacks it, then name that missing test in the finding.
 
 ```
-  7.2   Side-effect coverage             each side effect independently asserted
+  7.2   Side-effect coverage             at a meeting point, each side effect
+                                          asserted on its own
   7.8   Test intent vs test effect       every added or changed test: earlier guards
                                           short-circuit the target branch; trace setup
                                           to assertion, and fix the inputs so the

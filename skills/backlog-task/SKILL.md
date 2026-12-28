@@ -33,7 +33,7 @@ $ bd statuses
 3. Count bd as initialized if `bd where` prints a database path, even when `ls` finds no `.beads/`, because inside a git worktree bd uses the main checkout's `.beads/`.
 4. **Stop when the tree has uncommitted changes**, because a card's spec id would name a document whose content is absent from history. Say which file is dirty and wait.
 5. **Say whether `demoable` is among the statuses.** If it is missing, put registering it, `bd config set status.custom "demoable:wip"`, into the same approval Section 2 asks for.
-6. **Do not put bd, or any other tool of your own, into a repository the operator did not start.** Compare `git log --reverse --format=%ae | head -1` with the operator's address; if they differ and bd finds no database, create no cards, because `tdd-cycle` step 4d reads the tasks from the handoff.
+6. **Do not put bd, or any other tool of your own, into a repository the operator did not start.** Compare `git log --reverse --format=%ae | head -1` with the operator's address; if they differ and bd finds no database, create no cards, because `build-cycle` step 4d reads the tasks from the handoff.
 7. If bd finds no database, make the first line of Section 3's list `bd init --skip-agents --skip-hooks -p <prefix>`; `spec-task/references/bd-commands.md` says why both flags are required.
 8. Then print the command list verbatim, as `spec-task` Section 7 generated it, never rebuilt here.
 
@@ -83,7 +83,7 @@ $ bd list --label slice:S<n> --status open
 
 ## 5. Where the work goes next
 
-1. Name both handoffs, in one line each: `tdd-cycle` takes the cards, with each task's proof command as the test to drive to red first; when the slice's last card closes, `tdd-cycle` step 4d hands to `demo-task`, which hands to `spec-task`, which decides the next slice and returns here.
+1. Name both handoffs, in one line each: `build-cycle` takes the cards and builds each one until its proof shows the behavior; when the slice's last card is demoable, `build-cycle` step 4d hands to `demo-task`, which hands to `spec-task`, which decides the next slice and returns here.
 2. **The build runs as a `session-loop` run, not as a string of sessions the operator clears by hand.** Hand to `session-loop` rather than to a prompt for the operator to paste.
 3. Commit the new cards before invoking it, because the loop refuses a dirty tree.
 4. Run `bd export -o .beads/issues.jsonl` right before you stage that file, because bd writes its own export up to a minute late. In a git worktree, skip it; you are in one when `bd where` prints a directory outside the current checkout.
@@ -102,7 +102,7 @@ $ bd list --label slice:S<n> --status open
   "Two documents".
 - Does not re-cut the slice or re-review the document. A gap found here is
   reported and left for `spec-task`.
-- Does not implement, close, claim or update issues. That is `tdd-cycle`.
+- Does not implement, close, claim or update issues. That is `build-cycle`.
 - Does not demo or take feedback. That is `demo-task`. Does not choose or
   size the next slice. That is `spec-task`.
 - Does not run `bd init` before the Section 2 approval, or without

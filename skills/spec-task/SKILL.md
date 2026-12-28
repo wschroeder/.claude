@@ -164,9 +164,9 @@ complex           While <precondition>, when <trigger>, the <system>
 9. Give a later line no EARS text, proof command, status, or slice number; it may say roughly when it will matter in prose, never with an `S<n>` tag. The run that pulls its slice promotes it.
 10. Put no user stories in a requirement; Section 6 groups requirements into stories.
 11. Before any requirement becomes a card, set it beside the design principles in the project's `CLAUDE.md` and quote each principle it touches. If it contradicts one, ask the operator which wins before Section 6 cuts it, even when a spec sentence agrees with the requirement. If the `CLAUDE.md` names no design principles, say so in one line.
-12. Make each proof command name a specific test, check, or query, never "the tests pass".
-13. Run every proof command now, and read the count of tests it ran, not its exit code.
-14. If a proof command already passes, mark the requirement `built` and keep it out of Section 6; a "no such test" failure is the expected shape of unbuilt work.
+12. Make each proof one of four things, never "the tests pass": a property test, where the requirement has one of the shapes `build-cycle` step 2 lists; a query; a command whose output shows the behavior; or "walked at the demo". Plan no other test for a requirement.
+13. Run every proof command now. For a test command, read the count of tests it ran, not its exit code; for any other command, compare its output with what the requirement says.
+14. If a proof command already passes, mark the requirement `built` and keep it out of Section 6; a "no such test" failure, or output that shows the old behavior, is the expected shape of unbuilt work.
 15. If a requirement concerns a constant of any kind, then it gets no script, no test, and no one-off proof command. A constant is any fixed value: text a person reads, a label, a list of options, a setting, a version, a pinned digest, or a revision hash. Treat a requirement that a thing merely exists the same way. Write a constant into a design document only where that document already names it.
 16. If a command cannot run yet, say so and why, and never paste an imagined result.
 17. Give anything the operator rejected its own requirement saying it is gone, in the unwanted or state-driven pattern, with a proof that fails while it is still there.
@@ -176,7 +176,7 @@ complex           While <precondition>, when <trigger>, the <system>
 21. If a story leaves a step to the operator, check whether a tool on this machine could do it, such as the gh CLI or a cloud CLI. If one can, give the step to the agent instead, and have the story name the remote write the operator approves at the stop.
 22. Give a requirement to compare against reference material a proof that fails when no reference is saved: name a directory outside the repository for the reference images, and make the proof list at least one image there beside the capture. Require the card's note to name each reference image used; a search result with no picture is not a reference.
 23. End every slice in a requirement whose proof command produces something a person can look at and operate. If every requirement is an internal module, the cut was horizontal.
-24. Where the slice's behavior is reachable only by a request the product's own screens never send, such as a server refusing a save no edit can produce, say so in that last requirement. Prove it with the test that sends the request, have the demo show the screens behaving as before, and never forge the request at the demo.
+24. Where the slice's behavior is reachable only by a request the product's own screens never send, such as a server refusing a save no edit can produce, say so in that last requirement. Prove it by sending the request once as a probe during the build and recording the refusal in the card note, have the demo show the screens behaving as before, and never forge the request at the demo.
 25. Where a person operates the thing the slice builds, prove one requirement by the input that person sends, the press, keystroke, or request itself arriving as it does in the assembled product, never by calling the code it would reach. If `project-drive` is listed, load it for how to send real input; if not, say so in one line and write the requirement anyway.
 26. Have the card carrying that requirement write the operator's steps and commit no script: its design writes the demo file's operate-it steps into `/.tmp/demos/<date>-<slug>/demo.md` by `demo-task` Section 3's method, with a "check after" line for each thing the person will see, and its check reads "walked at the demo". Add no browser test, drive script, or driver to the repository.
 27. Aim that input at the thing as a person sees it, never at a coordinate the code returns: name the target from the screen, and compare what answers the input against what the person aims at.
@@ -195,7 +195,7 @@ complex           While <precondition>, when <trigger>, the <system>
 
 ## 6. Task breakdown and sizing
 
-1. Cut the current slice's unbuilt requirements into tasks, each the smallest unit with its own red-green-refactor cycle and worth a fresh reviewer's look; aim for 2–5 minutes of agent time, and re-measure that number rather than obey it.
+1. Cut the current slice's unbuilt requirements into tasks, each the smallest unit with its own probe and build and worth a fresh reviewer's look; aim for 2–5 minutes of agent time, and re-measure that number rather than obey it.
 
 ```
 [T1] title:      <imperative, one line>
@@ -223,7 +223,7 @@ complex           While <precondition>, when <trigger>, the <system>
 7. Mark cards that touch without waiting on each other as related, and keep `blocked-by` for a card that cannot start until another finishes.
 8. Put a case that would make an earlier card's path fail in that earlier card, never in one queued after it.
 9. Before cutting cards, read the project's `CLAUDE.md` for every rule that an edit lands in the same change as another, and put both edits on the card that changes the code, cutting no card for the second edit alone.
-10. Fold or drop any current-slice task with no proof command; the one exception is the card whose check reads "walked at the demo". A sketched later task has no proof command.
+10. Fold or drop any current-slice task with no proof command; the exception is any card whose check reads "walked at the demo". A sketched later task has no proof command.
 11. Name the two boundaries where a task hands work to another: which function or data shape one produces and the next consumes.
 12. Print the stories above the task records, one record per story, with every current-slice task in exactly one:
 
@@ -271,5 +271,5 @@ Story: As a <person who uses the product>, I can <what they can do>.
 
 ## 10. Hand the backlog on
 
-1. Where the repository does not keep its cards in bd, first stop for approval as `backlog-task` Section 2 describes, leaving out its bd lines. Once the operator approves, write Section 6's stories and task records into the handoff through `clear-task`, where `tdd-cycle` reads its task list, and stop.
+1. Where the repository does not keep its cards in bd, first stop for approval as `backlog-task` Section 2 describes, leaving out its bd lines. Once the operator approves, write Section 6's stories and task records into the handoff through `clear-task`, where `build-cycle` reads its task list, and stop.
 2. Where it does, load `backlog-task`, naming three things only: the design documents this slice serves, the slice being cut, and the Section 7 list it is to run. Load nothing else.

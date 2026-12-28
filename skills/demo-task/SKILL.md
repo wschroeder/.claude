@@ -29,7 +29,7 @@ description: Closes a finished slice — runs every proof command to find where 
 1. Take this route where every file the slice changed is prose (design documents, READMEs, skill files) or infrastructure as code (Terraform, CI workflows, Dockerfiles). If any changed file is code a person runs, through a screen or a command line, take the usual route.
 2. Run Section 1, then skip Sections 2 and 3: no proof commands, walk, captures, or operate-it steps.
 3. In Section 4, print the whole diff in the message, file by file, exactly as `git diff` prints it with its context lines, never trimmed to changed lines, and ask the operator to read it as a code review and say what is wrong.
-4. In Section 5, close each card they accepted with their words as its reason, and run Sections 6 and 7 as usual.
+4. In Section 5, write no regression test, close each card they accepted with their words as its reason, and run Sections 6 and 7 as usual.
 
 ## 1. Setup and boundaries
 
@@ -55,14 +55,14 @@ $ bd list --no-labels
   Done         bd list --label slice:<n> --status closed        demoed and accepted
 ```
 
-3. Take Demoable as this template's input: `tdd-cycle` leaves a card there, and only a demo moves it to Done.
+3. Take Demoable as this template's input: `build-cycle` leaves a card there, and only a demo moves it to Done.
 4. If `bd list --status demoable` errors or returns nothing on a slice whose cards are closed, say in one line that the project has not registered the status, and read Done as the input instead. The project runs `bd config set status.custom "demoable:wip"` itself.
-5. If the current slice has no closed bead and none of its proof commands passes, say in one line that it has not started and that building it is `tdd-cycle`, and stop without running Sections 2 through 6.
+5. If the current slice has no demoable or closed card and none of its proof commands passes, say in one line that it has not started and that building it is `build-cycle`, and stop without running Sections 2 through 6.
 
 ## 2. Where the slice actually stands
 
 1. **Suspended while rapid mode is on** — see "Rapid mode" above. Run none of these commands and write none of these records until the operator approves.
-2. Run every proof command for the current slice's requirements, then write three parts in this order.
+2. Run the full suite, unless `build-cycle` step 4d ran it on this same tree (`git rev-parse HEAD^{tree}` matches and the working tree is clean), and print its counts. Send a failure back to build through `build-cycle` before you go on. Then run every proof command for the current slice's requirements, and write three parts in this order.
 3. First write one plain-English paragraph saying what was built and what a person can now do. Put in it no tag, requirement id, bead id, command, count, or coined word, including any phrase built from a name in the code or a card title that uses one; say what the change does for a person, or that nothing changes on screen.
 4. If the slice built something a person cannot act on, such as a checker or a test harness, say so in that paragraph in terms of what it does for them. If there is nothing to say, name that as a finding, and let Section 3 report there is no demo.
 5. Then write the stories:
@@ -85,9 +85,10 @@ Story: As a <person who uses the product>, I can <what they can do>.
        result: passes | fails | ran nothing
 ```
 
-10. Count a command that ran no tests as a failure; read the test count, never the exit code alone.
-11. Record a failing proof command without repairing it; Section 6 hands it to the next slice.
-12. Run every command even when the bead that owned it is closed.
+10. Where the proof is a test command, count a run of no tests as a failure, and read the test count, never the exit code alone. Where it is a query, a probe, or another command, compare its output with what the requirement says.
+11. Where a card's check reads "walked at the demo", write "walked in Section 3" as its result here, and take the result from that walk.
+12. Record a failing proof command without repairing it; Section 6 hands it to the next slice.
+13. Run every command even when the bead that owned it is closed.
 
 ## 3. The demo
 
@@ -107,23 +108,25 @@ Story: As a <person who uses the product>, I can <what they can do>.
 5. Where the operator clicks rather than runs a command, make `operate it` numbered steps, each saying where to click, what to check before, what to do, and what to check after.
 6. Write those steps as a story before driving anything: load `writing-prose` and use its tier-two method, dumping every card and changed behavior and ordering them so each step sets up the next.
 7. Map every rule on every card to a step, or say in one line why it has nothing on screen, and write the mapping under the steps, one line per rule: card, rule, step number. Map each case of a multi-case rule to its own step, and add a step for any case the mapping says went undriven before walking.
-8. Order the steps so the walk can run again from step 1: put a step that changes data after every step that reads it, or follow it with a step that restores it.
-9. If the slice changes a step in the middle of a pipeline, add a walk step capturing the screen just before and just after it, even where the end state alone would pass.
-10. Follow the written steps literally as the drive: capture before and after each step and compare each after-capture with its "check after" text.
-11. Capture the whole page with `agent-browser screenshot --full <path>` unless the step is about one element, which takes `agent-browser screenshot <selector> <path>`, and open every capture with Read before sending it, comparing the image, never the page text.
-12. To find what to click, read only the region the step works in, such as with `agent-browser snapshot -i -s "<css>"`, never a whole-page snapshot.
-13. Where a capture and its "check after" text disagree, fix the step or send the product back to build as [references/driving-rules.md](references/driving-rules.md) says, and post nothing until they agree.
-14. Print the steps in full in the message that posts the demo; keep the file on disk as the walk's record, unsent.
-15. Start whatever the demo needs yourself, such as a build and a server, give the operator what they open with the server's PID, and leave it running until they answer. Where a step restarts the app, tell them to type "restart" and restart it yourself.
-16. Where a step needs setup a phone cannot do, do it yourself, show the evidence it is in place, and hand the operator only the test on the phone.
-17. Before posting, set each answer the operator gave during the spec, as quoted in cards and design documents, beside the captures, and say whether a capture shows the build matching it.
-18. Read every capture, before and after each step, as a newcomer would, even when it matches its "check after" text. If one shows something the operator turned down, or something a newcomer could not make sense of, fix it through `tdd-cycle` and walk again before posting, whether or not the spec covers it. Put a problem in the post only when its fix needs a choice the operator has not made; a problem you can fix never reaches the post.
-19. Read every figure on every capture against the others on the same screen, such as a count against a heading's total, and say whether those that should agree do. Fix a mismatch before posting, whether or not the slice caused it, unless the fix needs a choice the operator has not made; then state it in the post as a walk finding.
-20. List every setting, flag, environment variable, required step, and prompt that the slice's diff adds for a person to deal with, and for each one write one line:
+8. After the new feature's steps, add a step for each old feature on the slice's lists of meeting points, which `build-cycle` step 0 left in the card notes or in the handoff. Take its "check after" text from the recorded old behavior, and mark any difference a card asked for. If a meeting point has nothing on screen, run its recorded command and print the output beside the record.
+9. If a card has no list and no line saying it meets no old code, make the list now, and run the old version from the commit before the slice to record what it did.
+10. Order the steps so the walk can run again from step 1: put a step that changes data after every step that reads it, or follow it with a step that restores it.
+11. If the slice changes a step in the middle of a pipeline, add a walk step capturing the screen just before and just after it, even where the end state alone would pass.
+12. Follow the written steps literally as the drive: capture before and after each step and compare each after-capture with its "check after" text.
+13. Capture the whole page with `agent-browser screenshot --full <path>` unless the step is about one element, which takes `agent-browser screenshot <selector> <path>`, and open every capture with Read before sending it, comparing the image, never the page text.
+14. To find what to click, read only the region the step works in, such as with `agent-browser snapshot -i -s "<css>"`, never a whole-page snapshot.
+15. Where a capture and its "check after" text disagree, fix the step or send the product back to build as [references/driving-rules.md](references/driving-rules.md) says, and post nothing until they agree.
+16. Print the steps in full in the message that posts the demo; keep the file on disk as the walk's record, unsent.
+17. Start whatever the demo needs yourself, such as a build and a server, give the operator what they open with the server's PID, and leave it running until they answer. Where a step restarts the app, tell them to type "restart" and restart it yourself.
+18. Where a step needs setup a phone cannot do, do it yourself, show the evidence it is in place, and hand the operator only the test on the phone.
+19. Before posting, set each answer the operator gave during the spec, as quoted in cards and design documents, beside the captures, and say whether a capture shows the build matching it.
+20. Read every capture, before and after each step, as a newcomer would, even when it matches its "check after" text. If one shows something the operator turned down, or something a newcomer could not make sense of, fix it through `build-cycle` and walk again before posting, whether or not the spec covers it. Put a problem in the post only when its fix needs a choice the operator has not made; a problem you can fix never reaches the post.
+21. Read every figure on every capture against the others on the same screen, such as a count against a heading's total, and say whether those that should agree do. Fix a mismatch before posting, whether or not the slice caused it, unless the fix needs a choice the operator has not made; then state it in the post as a walk finding.
+22. List every setting, flag, environment variable, required step, and prompt that the slice's diff adds for a person to deal with, and for each one write one line:
     - If the design document records it as a setting `spec-task` made because the research found no clear winner, keep it and name the finding that would let it go.
-    - Otherwise, if a default could decide it, or it exposes how the code works inside, remove it through `tdd-cycle` and walk again before posting.
+    - Otherwise, if a default could decide it, or it exposes how the code works inside, remove it through `build-cycle` and walk again before posting.
     - If removing it needs a choice the operator has not made, name it in the post as one of the things worth looking at.
-21. Before driving anything, read [references/driving-rules.md](references/driving-rules.md).
+23. Before driving anything, read [references/driving-rules.md](references/driving-rules.md).
 
 ## 4. Stop — show the operator and take the feedback
 
@@ -153,7 +156,7 @@ spec -> build -> DEMO
 [F<n>] "<the operator's own words>"
 ```
 
-17. Try a fix the feedback asks for before reviewing it: edit the working tree, restart the app, and walk the named step until it matches. Then run `writing-code`'s reviews, commit once on the passing version, and walk every step again.
+17. Try a fix the feedback asks for before reviewing it: edit the working tree, restart the app, and walk the named step until it matches. Then commit once on the passing version, and walk every step again.
 18. Inside a `session-loop` run, make this stop a line in a file:
     1. Commit what is done, never the walk's folder.
     2. Stop every server you started, and write its start command into the demo file's steps.
@@ -167,7 +170,13 @@ spec -> build -> DEMO
 
 ## 5. Move the cards the operator accepted
 
-1. Make one of three moves per card:
+1. Before any card closes, write the regression tests for the cards the operator accepted, under `build-cycle` "Rules for any test you write":
+   1. Write one at each meeting point on those cards' lists, running the real old and new code together, and at no other place.
+   2. Skip a screen-only card, and skip a meeting point that an existing test already covers, naming that test.
+   3. See each new test fail once, then run the new tests and the related ones, and print the counts.
+   4. If a test shows that the change broke an old feature, stop, tell the operator what broke, and send it back to build through `build-cycle`; its card stays demoable.
+   5. Commit the tests through `git-commit`, which folds them into the feature's commit while it is unpushed.
+2. Make one of three moves per card:
 
 ```
   demoable -> closed      the operator accepted it at Section 4
@@ -175,10 +184,10 @@ spec -> build -> DEMO
   stays demoable          built, and the operator has not seen it
 ```
 
-2. Close with `bd close --reason`, putting Section 2's measured output in the reason.
-3. Before staging the closes, run `bd export -o .beads/issues.jsonl`; in a git worktree, skip it, and you are in one when `bd where` prints a directory outside the current checkout.
-4. Close the cards the operator's acceptance names, whether they worked the demo or judged the captures, and never on the absence of a complaint.
-5. Name any card still `open` or `in_progress` as not shipped in this slice, and leave it where it is.
+3. Close with `bd close --reason`, putting Section 2's measured output in the reason.
+4. Before staging the closes, run `bd export -o .beads/issues.jsonl`; in a git worktree, skip it, and you are in one when `bd where` prints a directory outside the current checkout.
+5. Close the cards the operator's acceptance names, whether they worked the demo or judged the captures, and never on the absence of a complaint.
+6. Name any card still `open` or `in_progress` as not shipped in this slice, and leave it where it is.
 
 ## 6. What the feedback changed
 
@@ -207,7 +216,7 @@ spec -> build -> DEMO
 ## What this template does NOT do
 
 1. It decides, sizes, and pulls no next slice, and writes no EARS requirements or proof commands; that is `spec-task`.
-2. It runs no build work; that is `tdd-cycle`, or `session-loop` unattended.
+2. It runs no build work; that is `build-cycle`, or `session-loop` unattended.
 3. It inspects no process, reads no transcripts, and changes no skill; that is `systematize`, when the operator asks.
 4. It repairs no failing proof command.
 5. It writes no status, card id, or slice number into a design document.

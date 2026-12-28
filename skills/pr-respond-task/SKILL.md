@@ -23,10 +23,13 @@ Findings and their dispositions (from pr-feedback-task output):
   2. ...
 For each Accepted finding, the cycle that answered it:
   1. <the commit that fixes it, and the demo where the operator accepted it>
+Reviews:        <the tip that `pr-create-task`'s "Then review the whole branch"
+                last read, and what it found>
 ```
 
 1. If the working tree is not clean, STOP and report.
 2. If an Accepted finding has no commit or no accepted demo behind it, STOP and report it; do not fix it here.
+3. If `quick-review` and `security-review` have not both read the current tip and found nothing, STOP and report it: they run through `pr-create-task`'s Readiness Check, up to its push gate.
 
 ## Reply drafts
 
@@ -102,6 +105,7 @@ For each cycle commit, name the commit it folds into and the files it carries:
 2. Use that authority only when ALL of these hold:
 
 - Every Accepted finding has a commit and a demo the operator accepted.
+- Both reviews read the current tip and found nothing.
 - Every reply answers its thread as drafted above; none declines a finding
   the operator accepted.
 - The fold left the tree unchanged: `git diff "$pre" HEAD` printed nothing.
@@ -134,7 +138,7 @@ For each cycle commit, name the commit it folds into and the files it carries:
 ## Notes on what this template does NOT do
 
 - Does not fix a finding, run a review, or walk a demo. Those belong to the
-  cycle: `retro-task`, `spec-task`, `tdd-cycle`, and `demo-task`.
+  cycle: `retro-task`, `spec-task`, `build-cycle`, and `demo-task`.
 - Does not run unless the operator said to update the PR, and does not
   offer to.
 - Does not edit existing replies. New comments only, threaded via

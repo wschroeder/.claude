@@ -30,8 +30,8 @@ Pass 2:
                                           at replicas × pool size copies at once
   2.21  Unbounded attempt                each retry loop, outside call, or lock wait
                                           names what limits one attempt
-                                          proof: the quoted limit and a test that
-                                          fails without it; a retry count is not one
+                                          proof: the quoted limit and a run that
+                                          hangs without it; a retry count is not one
 Pass 8:
   8.4   Shared destinations               each name the diff writes where other
                                           runs' output also lands: two runs with
@@ -100,7 +100,7 @@ For all of 2.6a-c:
 ### 2.21 Unbounded attempt
 
 1. For every retry loop, outside call, and lock wait the diff adds or wraps, name what ends one attempt, such as a request timeout, `statement_timeout`, `lock_timeout`, `AbortSignal.timeout`, or a pool's `connectionTimeoutMillis`.
-2. Quote the line that sets it, and show a test that fails when the limit is removed or raised.
+2. Quote the line that sets it, and show a run that stops at the limit and runs past it when the limit is removed or raised.
 3. Count a limit set elsewhere only when you quote it and show it reaches this call, and a library default only when you quote its documented value.
 4. Count the attempt count, the backoff, and the total wait across attempts as no limit on one attempt.
 5. Check the wait for a resource, such as a pool connection or a lock, as well as the work done once it is held.

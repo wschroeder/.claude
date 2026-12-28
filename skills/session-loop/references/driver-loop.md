@@ -87,7 +87,7 @@ The driver appends a short protocol to it before each run, telling the session a
 few things: load the skill the work matches before starting the work, which is
 here rather than in the handoff because a handoff names only the skills the
 session that wrote it happened to load; commit as you go; check your own context
-at four points and either carry on or stop; if a decision is needed that only
+at three points and either carry on or stop; if a decision is needed that only
 the operator can make, put `BLOCKED: <one sentence>` on the first line and stop;
 and if the work is all done with nothing left to do, put `DONE` on the first
 line and stop.
@@ -137,13 +137,12 @@ context against a 170,000 ceiling. Every answer the check gave those sessions
 was correct and arrived up to 100,000 tokens too late. Over the same run, 61% to 70% of each
 session's tokens were spent above the line.
 
-So the session now asks at three points — after each commit, before starting the
-reviews a piece of work owes, and after the probing that opens one — and may stop
-at any of them by committing what it has, marked unfinished, with the handoff
-naming where in the cycle it stopped and what the work still owes. A fourth
-point came later: when a review hands back a finding, before loading any skill
-to fix it. A worker loaded two skills for a fix, about 15,700 context, and only
-then checked and found too little room to make it.
+So the session now asks at three points — after each commit, after the probing
+that opens a piece of work, and when a reviewer between sessions hands it a
+finding, before it loads any skill to fix it — and may stop at any of them by
+committing what it has, marked unfinished, with the handoff naming where in the
+cycle it stopped and what the work still owes. One worker loaded two skills for
+a fix, about 15,700 context, and only then checked and found too little room to make it.
 
 Asking at those points is not enough on its own, because all of them are
 milestones in the work cycle and a session that spends its whole life on one
@@ -175,19 +174,17 @@ itself. PreToolUse would be the wrong event for exactly that reason: exiting 2
 there denies the call, so a session over the line would be refused the Bash
 calls it needs to commit and hand off, and would be trapped rather than retired.
 
-The point before the reviews is the one that pays. In those same sessions the
-review sequence began at 191,278 to 212,848 context and added 34,514 to 77,358
-of growth, so it ran at the most expensive part of the session; run from a
-fresh one it costs a fraction of that. It also reads better there. A session
-reads its own diff for what it meant to write; a fresh session reads the same
-diff for what it says.
+While each session still ran its own reviews, stopping just before them paid the
+most. In those same sessions the reviews began at 191,278 to 212,848 context and
+added 34,514 to 77,358 of growth, so it ran at the most expensive part of the session. `quick-review`
+and `security-review` now run in PR prep, outside the loop.
 
 Sessions that already fit are unaffected. Over the same run the repo-b sessions
 reached their first commit at 141,066 to 158,717 and ended at 154,881 to 172,453,
 so every checkpoint they hit said "keep going" until the last one.
 
-This rule holds inside the loop. Outside it, a piece of work is finished and
-reviewed before it is committed.
+This rule holds inside the loop. Outside it, a piece of work is finished
+before it is committed.
 
 Push is handled differently, and the wording matters more than it looks. A bare
 "do not push" forbids the act and leaves the subject open, which produces the two
@@ -371,8 +368,9 @@ the worst-placed reader of that diff. It is also the most expensive reader
 available, because by the time a piece of work is finished its context is at
 its fullest and every review turn is billed at that.
 
-So after each iteration commits, the driver runs a second session over just that
-diff. It gets `HEAD_BEFORE..HEAD` and nothing else — no handoff, no protocol, no
+So with `--eval`, after each iteration commits, the driver runs a second session
+over just that diff. It is off by default, because the operator reviews in PR
+prep and not in the middle of an iteration. It gets `HEAD_BEFORE..HEAD` and nothing else — no handoff, no protocol, no
 memory of the work — and it is launched with `--disallowed-tools Edit Write
 NotebookEdit`, which is what makes it a reader rather than a second builder.
 Probed: told directly to fix a bug it had just found, it came back with "Edit is
@@ -387,8 +385,8 @@ session that wrote the code. Measured on 2026-09-26 across four repositories, it
 still answered FAIL on 31 of the 92 diffs it read that had already passed both
 inline reviews, and took 10% to 17% of each run's spend. The operator moved it
 to the builder's model on 2026-09-26 because it is the one reader in the loop
-that did not write the code. `--eval-model` moves it and `--no-eval` turns it
-off; the effort is fixed at medium.
+that did not write the code. `--eval-model` moves it and turns it on; the
+effort is fixed at medium.
 
 The reviewer runs under `--output-format stream-json --verbose`, which prints a
 result for every turn, because a background command it started wakes it for
@@ -432,10 +430,8 @@ iterations earlier, and every finding along the way was correct.
 Two things it deliberately does not do. A finding on its own does not stop the
 run — a reviewer that fell over or answered in prose is reported and the building
 carries on, because the commits it failed to read are still in git for the next
-session to reach. And it does not replace the reviews the contract asks a session to run —
-those are deeper than this, and until there is a measurement of what this catches
-that they do not, taking them out would be trading known depth for an unmeasured
-substitute.
+session to reach. And it does not replace `quick-review` and
+`security-review`, which read the whole branch in PR prep and go deeper than this.
 
 Two things to know before trusting it further than that. Its findings become
 part of the next session's prompt, and that session runs under
@@ -493,8 +489,7 @@ at full price and the tokens saved on a close call buy nothing.
 Note what that does *not* license. A cheaper subagent is only cheaper if the
 session does not then read the same material itself. That question used to live
 only in the skill body, which no worker ever sees — a session is handed the
-handoff and the contract and nothing else — so the contract now carries it too,
-naming the reviews outright.
+handoff and the contract and nothing else — so the contract now carries it too.
 
 The reviews are the case this keeps catching. On 2026-08-16 the three repo-a
 sessions that handed `quick-review` and `security-review` to subagents cost

@@ -93,9 +93,9 @@ git log --no-merges --format='%s' -60
 - **A repository's own CLAUDE.md can grant standing permission for a deploy to a target it names.** Read the project instructions before you stop to ask: if they name the service and say a deploy to it carries standing permission, deploy there without asking. That grant reaches only the target it names.
 - **Approval from earlier in the session does not transfer to a push.** Ask again for each push.
 - **"Apply the fixes" is not "push".** Write the fixes to the working tree and commit them; ask separately before putting them on a remote.
-- **Judge a push by whether the process was followed, not by whether the code is right.** A push that skipped the review sequence in `writing-code` is a process violation.
+- **Judge a push by whether the process was followed, not by whether the code is right.** A push to a pull request that skipped the reviews in `pr-create-task` is a process violation.
 - Never run destructive commands (`push --force`, `reset --hard`) without explicit confirmation
 - Never skip hooks (`--no-verify`) unless explicitly requested
 - Verify with `git status` and `git diff` before committing
 
-If you find yourself writing "amended and pushed" in a summary without the user having explicitly said "push" AFTER the change was made AFTER the reviews completed, stop, then revert or surface what happened before any further work.
+If you find yourself writing "amended and pushed" in a summary without the user having explicitly said "push" AFTER the change was made, and on a pull request AFTER the reviews completed, stop, then revert or surface what happened before any further work.

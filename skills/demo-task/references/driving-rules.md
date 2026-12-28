@@ -21,7 +21,7 @@ Contents:
 5. If the walk needs data only a script or test helper writes, have the script save the page's HTML, serve it from the app's own public folder beside its built assets, capture it with agent-browser, and delete the copies afterwards; saved HTML is not a capture.
 6. Treat a bug your own driving finds, or a reviewer finding nobody has fixed yet, as a demo that is not ready: do not post it or file it for later.
 7. Check whether the default branch shows the same fault on screen to a person using it, comparing what the screen shows, not the line of code.
-8. If the default branch does not show it, send the work back to build through `tdd-cycle`, which builds the fix with no card, and start again at Section 2 once the fix is committed.
+8. If the default branch does not show it, send the work back to build through `build-cycle`, which builds the fix with no card, and start again at Section 2 once the fix is committed.
 9. Send a fault to the backlog only when the default branch also shows it, and say so in the post.
 10. Give a fault you only suspect, or guess is older than this slice, the same comparison before you post or hand off, and never leave the suspicion only in a closing message.
 11. Read Section 4's "do not start fixing anything" as covering what the operator finds, not what you find before they see it.

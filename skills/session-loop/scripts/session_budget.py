@@ -1357,9 +1357,9 @@ def pending_handoff_path(transcript_path: str, session_id: str) -> str:
 def hook_check(threshold: int) -> int:
     """The same answer as --self, but nobody had to decide to ask for it.
 
-    The contract names three moments to check: after each commit, before the
-    reviews a piece of work owes, and after the probing that opens one. All
-    three are milestones in the work cycle, and a session that spends its whole
+    The contract names three moments to check: after each commit, after the
+    probing that opens a piece of work, and when a review hands back a finding.
+    All three are milestones in the work cycle, and a session that spends its whole
     life on one piece of work reaches them once. Measured over the last two
     runs: every worker committed exactly once, between turn 27 and turn 86, and
     the one check it ran landed a turn or two later at 145,000 to 204,000 —

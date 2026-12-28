@@ -31,6 +31,7 @@
 /skills/auto-clear/.claude-plugin/types/
 !/skills/audience-taste/**
 !/skills/backlog-task/**
+!/skills/build-cycle/**
 !/skills/cache-timer/**
 /skills/cache-timer/.claude-plugin/types/
 !/skills/clear-task/**
@@ -51,7 +52,6 @@
 !/skills/subagents/**
 !/skills/system-map/**
 !/skills/systematize/**
-!/skills/tdd-cycle/**
 !/skills/writing-code/**
 !/skills/writing-prose/**
 

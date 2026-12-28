@@ -1,13 +1,19 @@
 # Tests the diff adds or changes
 
-1. Read this file now, before Pass 1, when the diff adds, changes, or deletes a test. Angles 7.2, 7.8, 7.11, and 7.23 stay in the body.
+1. Read this file now, before Pass 1, when the diff adds, changes, or deletes a test, or adds code that owes one. Angles 7.2, 7.8, 7.11, and 7.23 stay in the body.
+
+## When a missing test is a finding
+
+1. Report a missing test only where `build-cycle` "Which tests a change owes" calls for one: a property test, or a regression test at a meeting point whose demo the operator accepted.
+2. Take the meeting points from the card notes or the handoff. If neither lists them, make the list from the diff's callers, shared stored data, and readers, and say that you did.
+3. Report no missing test for a screen-only change.
+4. Hold every test the diff adds or edits to the angles below, whether or not one was owed.
 
 ## Contents
 
 - 7.1 Failure path coverage
 - 7.3 Refactored-code coverage
 - 7.4 End-to-end path coverage
-- 7.5 New external API without test mocks
 - 7.6 Partial-chain tests masking gaps
 - 7.7 Symmetry cross-check (Pass 5 × Pass 6)
 - 7.9 Test-to-test assertion symmetry
@@ -33,12 +39,13 @@
 
 ```
 Pass 7:
-  7.1   Failure path coverage            test exists for external-call failure
-  7.3   Refactored-code coverage         pre-refactor tests exist; if not, flag
-  7.4   End-to-end path coverage         integration test for cross-module flow
-  7.5   New external API without mocks   test files include fixture/mock
+  7.1   Failure path coverage            at a meeting point: old feature tested
+                                          when the new code fails
+  7.3   Refactored-code coverage         restructured old code: a test at each
+                                          meeting point; if not, flag
+  7.4   End-to-end path coverage         meeting-point test runs both real sides
   7.6   Partial-chain tests masking gaps middle-layer mocked despite change
-  7.7   Symmetry cross-check (Pass 5×6)  symmetric production changes → symmetric tests
+  7.7   Symmetry cross-check (Pass 5×6)  sibling meeting points → a test at each
   7.9   Test-to-test assertion symmetry  siblings assert same invariants
   7.10  Range-assertions correctness gap pin to exact value when known
   7.22  A fixed bug's test               the assertion goes into the feature test
@@ -52,20 +59,17 @@ Pass 7:
 
 ### 7.1 Failure path coverage
 
-1. For every external call or side-effecting operation, check that a test covers its failure.
+1. For each meeting point where a failure in the new code reaches an old feature, check that the regression test covers that failure.
 
 ### 7.3 Refactored-code coverage
 
-1. When code is extracted or restructured, name each behavior that had no test before the refactor.
+1. When old code is extracted or restructured, name each old feature that calls it and has no test at that meeting point.
 2. Flag the missing test, not the refactoring.
 
 ### 7.4 End-to-end path coverage
 
-1. For each changed path that crosses module boundaries, check that an integration test exercises the whole chain, not only each unit alone.
-
-### 7.5 New external API without test mocks
-
-1. When the diff adds a call to an outside service, check that the tests carry a mock or fixture for that call.
+1. For each meeting point, check that its regression test runs the real old code and the real new code together, not each one alone.
+2. Make a Fix of a meeting-point test that mocks either side; a stand-in for a paid or unreachable outside service is allowed.
 
 ### 7.6 Partial-chain tests masking gaps
 
@@ -73,8 +77,8 @@ Pass 7:
 
 ### 7.7 Symmetry cross-check (Pass 5 × Pass 6)
 
-1. For each sibling change Pass 5 found, where function B got the same change as function A, check that B's change has its own test.
-2. Flag B when only A's change has a test, even when the diff adds many tests.
+1. For each sibling change Pass 5 found, where function B got the same change as function A, check that B has its own test when B is a meeting point.
+2. Flag B when both are meeting points and only A has a test, even when the diff adds many tests.
 
 ### 7.9 Test-to-test assertion symmetry
 
@@ -138,10 +142,10 @@ Pass 7:
 
 ### 7.22 A fixed bug's test belongs to the feature, and asserts the symptom
 
-1. Put the assertion for a fixed bug into the feature test that missed it, never into a new test named after the bug.
+1. Where the fixed bug sits at a meeting point or breaks a property, put its assertion into the feature test that missed it, never into a new test named after the bug.
 2. Assert the symptom a person saw, such as the flag, the status, or the value the page shows, and never only a figure that implies it.
 
 ### 7.24 A benchmark or a flaky test in the suite
 
-1. Make a Fix of every test the diff adds or edits that asserts a duration, a memory size, a throughput, or a load, unless the operator asked for it to stay; the measurement moves to a script outside the suite, under `tdd-cycle`'s benchmark rule.
+1. Make a Fix of every test the diff adds or edits that asserts a duration, a memory size, a throughput, or a load, unless the operator asked for it to stay; the measurement moves to a script outside the suite, under `build-cycle`'s benchmark rule.
 2. Make a Fix of every test the diff adds that retries itself, re-runs on failure, or is marked flaky or quarantined; fix its cause instead.
