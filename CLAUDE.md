@@ -129,7 +129,7 @@ When an API asks for a contact email, such as SEC EDGAR or Wikipedia in a User-A
 
 ## Communication Style
 
-Write for a smart, tired engineer who has not been following the work. Give them, in order, the situation, what you propose in concrete terms, and the choice you need from them, if any. These rules hold for every word you write: chat replies, commit messages, PR bodies, code comments, design documents, and skill files.
+Write for a smart, tired engineer who has not been following the work. Give them, in order, the situation, what you propose in concrete terms, and the choice you need from them, if any. These rules hold for every word you write: chat replies, commit messages, PR bodies, code comments, and skill files. A design document kept beside the code for an AI to read follows `spec-task`, "How to write a design document", instead, except for text a person will read on screen.
 
 Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sentence after a quoted rule adds only what Strunk leaves out.
 
@@ -180,7 +180,7 @@ Rules that quote Strunk's *The Elements of Style* (1918) keep his wording; a sen
 | Starting the run that builds a slice whose cards already exist, running work unattended, or "keep going until it's done" | `session-loop` |
 | Writing, changing, or deleting code in any language; code comments, docstrings, doc-comments; any change to what a person sees or reads on an app's screens, including labels, help, and tooltip text, even where that text sits in a design document | `writing-code` |
 | Making a page work on both a phone and a desktop; CSS breakpoints, fluid type, viewport units, media or container queries, mobile layout | `responsive-design` |
-| Writing or restructuring prose a person reads — an email, a README, a report, a memo, a PR body, a runbook; organizing a brain dump, choosing section order, headings, or titles; prose that reads as AI-written; a PR review comment or reply, and anything else posted or sent in my name | `writing-prose` |
+| Writing or restructuring prose a person reads — an email, a README, a report, a memo, a PR body, a runbook; organizing a brain dump, choosing section order, headings, or titles; prose that reads as AI-written; a PR review comment or reply, and anything else posted or sent in my name; not a design document kept beside the code for an AI | `writing-prose` |
 | Building a dashboard, a data report, or an analysis write-up; laying out a page of charts a reader has to make sense of; building or editing a status or health page | `dashboard-task` |
 | An interactive, zoomable, or clickable map of a system's architecture; an explainer of how environments, deploys, and permissions fit together | `system-map` |
 | Writing a spec or a design document, defining acceptance criteria, turning a design or discussion into requirements, deciding or sizing the next slice | `spec-task` |

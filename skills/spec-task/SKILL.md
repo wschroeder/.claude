@@ -13,7 +13,7 @@ description: Turns a design conversation into updated design documents and a sli
 
 ## The design documents hold the product, and the cards hold the work
 
-1. Write a design document to describe the product: its rules or business logic, its aesthetic, and its main ideas, so a reader finishes knowing how the thing behaves.
+1. Write a design document to record what the operator chose for the product: its rules or business logic, its aesthetic, and its main ideas, so an AI that also has the code knows what is intended.
 2. Keep out of a design document every formula, every piece of code, and every account of how the product is built: source files, functions, tests, engine settings, configuration keys, slices, tickets, and cards. The one exception is a tag on an element saying the build holds it.
 3. When the conversation settles how the product behaves, write it into the design document in this run, never into a card, a plan, or a note for later.
 4. Write only what the conversation has settled; settle any rule the operator never stated, or open question they never raised, with them first.
@@ -25,6 +25,20 @@ description: Turns a design conversation into updated design documents and a sli
 10. On a returning initiative, take Sections 1, 2, and 3 from the design documents and open cards: the product rules already settled and the questions the open cards hold. Research and ask nothing already settled, and specify only the slice Section 1 names.
 11. Build each section from the one above it, and check it with the one below.
 12. If a section fights the work rather than catching something, say so in the response instead of skipping it.
+
+## How to write a design document
+
+The reader is an AI that also has the code. Run no `writing-prose` pass and no grammar pass on the document, but write text a person will read on screen through those skills as usual.
+
+1. Keep a sentence only if it states an intention, a limit, an exception, or a reason that a later session could get wrong from the code alone. Cut a description of what the code or the running product already shows.
+2. State limits, exceptions, edge cases, and what must not happen, wherever the code doesn't show that they are intended.
+3. Give the reason beside any rule that looks like a mistake or that a later session might "fix", and give only a reason the operator or a cited source gave.
+4. Write one rule per bullet, complete enough to follow without the bullets around it.
+5. State each rule in one place. Search the document for the rule before adding it, and edit the line that is there.
+6. Use one name for each thing throughout, and define a name at the top if the document uses it in a narrower sense than usual. Spell names exactly.
+7. Group the rules under headings that name the part of the product they govern, and keep every rule about that part under its heading.
+8. When a decision changes, replace or delete the old rule in the same edit, leaving no history of it.
+9. Judge the document by whether a needed rule is missing or wrong, never by its length.
 
 ## Product rules every design starts from
 
@@ -184,14 +198,14 @@ complex           While <precondition>, when <trigger>, the <system>
 ## 5. What this run writes, and where each piece lands
 
 1. Print both outputs in full before writing either.
-2. Print the design document edits: every product decision the conversation settled, as the exact prose that will land, naming the document and section for each. If the conversation settled nothing about the product, say so in one line.
+2. Print the design document edits: every product decision the conversation settled, as the exact text that will land, naming the document and section for each. If the conversation settled nothing about the product, say so in one line.
 3. Write the edits as the document reads: present tense, a person as the actor, and no mention of a slice, a card, a source file, or this run.
 4. Print the cards: one per Section 4 record in the current slice, plus the one-line later requirements. Give each card its requirement as acceptance criteria, its proof command, and the design document it serves as its spec id.
 5. Put a test seam, the boundary a proof command drives and any fixture it needs, on the card whose proof needs it.
 6. Write nothing else: no plan file, index, leaf, decision record, or user-story list on disk. Where a look-ahead sketch exists, put the later requirements there with no requirement text, proof command, status, or slice number.
 7. Derive a requirement's status by running its proof command in this session, never from memory.
 8. Name the slice that will replace each `stubbed` requirement.
-9. Write the prose by CLAUDE.md "Communication Style".
+9. Write the edits by "How to write a design document" above, and the cards by CLAUDE.md "Communication Style".
 
 ## 6. Task breakdown and sizing
 

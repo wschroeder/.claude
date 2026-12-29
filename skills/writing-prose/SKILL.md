@@ -1,6 +1,6 @@
 ---
 name: writing-prose
-description: Composes prose a person reads for its argument — dumping every point before any order, heading, or count exists, then deriving the grouping and the sequence from what those points require of each other, then writing the headings and titles last, from the finished body. Scales to the output: one point needs no machinery, several parts need a traced list, and a document a reader navigates needs an idea graph with a derived order. Use when writing or restructuring an email, a design document, a README, a findings report, a memo, a proposal, a how-to or help guide, or a support runbook; when organizing a brain dump; when choosing section order, headings, or titles; or when prose reads as AI-written. Cites `~/.claude/CLAUDE.md` "Communication Style" for every sentence-level rule and never restates it.
+description: Composes prose a person reads for its argument — dumping every point before any order, heading, or count exists, then deriving the grouping and the sequence from what those points require of each other, then writing the headings and titles last, from the finished body. Scales to the output: one point needs no machinery, several parts need a traced list, and a document a reader navigates needs an idea graph with a derived order. Use when writing or restructuring an email, a design document written for people, a README, a findings report, a memo, a proposal, a how-to or help guide, or a support runbook; when organizing a brain dump; when choosing section order, headings, or titles; or when prose reads as AI-written. Cites `~/.claude/CLAUDE.md` "Communication Style" for every sentence-level rule and never restates it.
 ---
 
 ## Purpose
@@ -8,8 +8,9 @@ description: Composes prose a person reads for its argument — dumping every po
 This skill owns composition: what gets said, in what order, under what headings.
 
 1. Take every sentence rule from `~/.claude/CLAUDE.md` "Communication Style", and never restate one here.
-2. Leave code and the comments inside it to `writing-code`; this skill governs only how a comment's sentences read.
-3. Leave a brand, a page format, and a PDF to the print skill your private routing names, and reach that skill only when the ask names that kind of deliverable.
+2. Leave a design document kept beside the code for an AI to read to `spec-task`, "How to write a design document".
+3. Leave code and the comments inside it to `writing-code`; this skill governs only how a comment's sentences read.
+4. Leave a brand, a page format, and a PDF to the print skill your private routing names, and reach that skill only when the ask names that kind of deliverable.
 
 ## Pick the tier first
 
@@ -121,7 +122,7 @@ A code comment, a commit message, a Slack reply, a short email, or a one-paragra
 
 ## Tier two — several parts, one sitting
 
-An email carrying three asks, a PR body, a findings report, an in-repo README, one section of a design document, or a handoff.
+An email carrying three asks, a PR body, a findings report, an in-repo README, one section of a design document written for people, or a handoff.
 
 1. Dump every point you might make in your working notes, one per line, with no numbers, headings, order, or count.
 2. Give a line of its own to every point that came from your own knowledge rather than from a source.
@@ -137,7 +138,7 @@ An email carrying three asks, a PR body, a findings report, an in-repo README, o
 
 ## Tier three — sections a reader navigates
 
-A design document, a whitepaper, a deck, a specification, or a long report. Run the steps in order, and print every output a step names.
+A design document written for people, a whitepaper, a deck, a specification, or a long report. Run the steps in order, and print every output a step names.
 
 ### 0. Write the one sentence and the word budget
 
